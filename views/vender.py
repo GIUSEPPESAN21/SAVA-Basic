@@ -7,6 +7,7 @@ cálculos pesados se guardan por versión de la base (`store.memo`).
 from __future__ import annotations
 
 from datetime import timedelta
+from html import escape
 
 import streamlit as st
 
@@ -80,12 +81,17 @@ def _mas_vendidos(ctx: Ctx, activos):
 def _tarjeta(p, disponible: int, clave: str) -> None:
     upp = int(p["unidades_paquete"])
     with st.container(border=True, key=f"tarjeta_{clave}"):
-        color = "red" if disponible <= 0 else ("orange" if disponible <= int(p["stock_minimo"]) else "gray")
-        lineas = [f"**{p['nombre']}**", f":gray[{p['presentacion']}]", f"Und. **{cop(p['precio_venta'])}**"]
+        if disponible <= 0:
+            existencias = ":red-badge[:material/block: Agotado]"
+        elif disponible <= int(p["stock_minimo"]):
+            existencias = f":orange-badge[:material/warning: Quedan {disponible}]"
+        else:
+            existencias = f":green-badge[:material/inventory_2: Hay {disponible}]"
+        st.markdown(f"**{p['nombre']}**  \n:gray[{p['presentacion']}]")
+        st.html(f"<div class='sb-precio'>{escape(cop(p['precio_venta']))}</div>")
         if upp > 1:
-            lineas.append(f"×{upp} **{cop(p['precio_paquete'])}**")
-        lineas.append(f":{color}[hay {disponible}]")
-        st.markdown("  \n".join(lineas))
+            st.caption(f"Paquete ×{upp}: **{cop(p['precio_paquete'])}**")
+        st.markdown(existencias)
         if upp > 1:
             b1, b2 = st.columns(2, gap="small")
             b1.button("+1", key=f"u_{clave}", on_click=_agregar, args=(p["sku"], "unidad"),
