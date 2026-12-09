@@ -14,7 +14,7 @@ estilos()
 
 
 def _login(nombre: str) -> None:
-    izq, der = st.columns([1.35, 1], gap="large", vertical_alignment="center")
+    izq, der = st.columns(2, gap="large", vertical_alignment="center")
     with izq:
         st.html(
             "<div class='sb-hero'>"
@@ -28,7 +28,8 @@ def _login(nombre: str) -> None:
             f"<div class='sb-firma'>{sava.EMPRESA} · {sava.LEMA} · {sava.ZONA}</div>"
             "</div>"
         )
-    with der:
+    with der, st.container(border=True, key="sb_login"):
+        st.html("<span class='sb-sello'>SAVA Basic · Acceso seguro</span>")
         st.subheader(nombre, anchor=False)
         st.caption("Ingrese la clave del negocio para entrar.")
         configurada = secreto("APP_PASSWORD")

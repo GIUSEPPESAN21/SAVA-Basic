@@ -78,14 +78,14 @@ CSS = f"""
 
 .sb-pie {{
   margin-top: 2.6rem; border-top: 1px solid {LINEA}; padding-top: 1.1rem;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: .7rem;
   color: {GRIS}; font-size: .92rem;
 }}
-.sb-pie .sb-marca {{ display: flex; align-items: center; gap: .9rem; }}
+.sb-pie .sb-marca {{ display: flex; align-items: center; justify-content: center; gap: .9rem; text-align: left; }}
 .sb-pie img {{ height: 34px; width: auto; }}
 .sb-pie b {{ color: {TINTA}; }}
 .sb-pie a {{ color: {AZUL}; text-decoration: none; font-weight: 600; }}
-.sb-pie .sb-redes a {{ margin-left: .8rem; }}
+.sb-pie .sb-redes {{ display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.1rem; }}
 
 .sb-wa {{
   display: inline-flex; align-items: center; gap: .5rem; background: {VERDE_WA}; color: #FFFFFF !important;
@@ -132,6 +132,64 @@ a.sb-cliente:hover {{ border-color: {AZUL}; }}
   width: 84px; height: 84px; border-radius: 50%; flex: 0 0 84px; display: flex; align-items: center;
   justify-content: center; background: linear-gradient(135deg, {TINTA}, {AZUL}); color: #FFFFFF;
   font-size: 1.9rem; font-weight: 800;
+}}
+
+/* ---- Lanzamiento 0.3: acabado visual (solo interfaz) ---- */
+@keyframes sb-entrada {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
+[data-testid='stMainBlockContainer'] > div {{ animation: sb-entrada .35s ease-out both; }}
+[data-testid='stMetric'] {{
+  border-radius: 16px; box-shadow: inset 4px 0 0 {AZUL}, 0 1px 2px rgba(15,23,42,.05);
+  transition: transform .15s ease, box-shadow .15s ease;
+}}
+[data-testid='stMetric']:hover {{ transform: translateY(-2px);
+  box-shadow: inset 4px 0 0 {AZUL}, 0 10px 24px rgba(15,23,42,.08); }}
+[data-testid='stMetricValue'] {{ color: {TINTA}; letter-spacing: -.01em; }}
+[data-testid='stHeading'] h2, [data-testid='stHeading'] h3 {{ letter-spacing: -.01em; }}
+[data-testid='stDataFrame'] {{ border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,.06); }}
+[data-testid='stPlotlyChart'] {{
+  background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 16px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15,23,42,.05);
+}}
+[data-testid='stExpander'] details {{ background: #FFFFFF; border-radius: 14px; }}
+[data-testid='stForm'] {{ background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }}
+/* Pestañas como píldoras. */
+[data-testid='stTab'] p {{ font-size: .95rem; }}
+[data-testid='stTabs'] [role='tablist'] {{ gap: .35rem; flex-wrap: wrap; border-bottom: none; }}
+[data-testid='stTab'] {{
+  background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 999px; padding: .3rem .85rem !important;
+  transition: background .15s ease, border-color .15s ease;
+}}
+[data-testid='stTab']:hover {{ border-color: {AZUL_SUAVE}; }}
+[data-testid='stTab'][aria-selected='true'] {{ background: {AZUL}; border-color: {AZUL}; }}
+[data-testid='stTab'][aria-selected='true'] p {{ color: #FFFFFF; font-weight: 600; }}
+[data-testid='stTabs'] [data-baseweb='tab-highlight'], [data-testid='stTabs'] [data-baseweb='tab-border'] {{
+  display: none;
+}}
+/* Barra lateral: la pantalla activa lleva la marca azul a la izquierda. */
+[data-testid='stSidebarNavLink'][aria-current='page'] {{ box-shadow: inset 3px 0 0 {AZUL_SUAVE}; }}
+[data-testid='stSidebarNavLink'] {{ transition: background .15s ease; }}
+/* Tarjetas de producto en Vender. */
+[class*='st-key-tarjeta_'] {{
+  background: #FFFFFF; border-radius: 16px !important; transition: transform .15s ease, box-shadow .15s ease;
+}}
+[class*='st-key-tarjeta_']:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(37,99,235,.12); }}
+.sb-precio {{ font-size: 1.35rem; font-weight: 800; color: {TINTA}; letter-spacing: -.01em; }}
+/* Acceso. */
+.st-key-sb_login {{
+  background: #FFFFFF; border-radius: 22px !important; padding: 1.4rem 1.5rem;
+  box-shadow: 0 12px 32px rgba(15,23,42,.08);
+}}
+.sb-sello {{
+  display: inline-flex; align-items: center; gap: .4rem; background: {AZUL_CLARO}; color: {AZUL_OSCURO};
+  border-radius: 999px; padding: .25rem .8rem; font-size: .85rem; font-weight: 700; letter-spacing: .02em;
+}}
+.sb-hero li::marker {{ color: {AZUL_SUAVE}; }}
+@media (max-width: 640px) {{
+  .sb-cabecera {{ padding: .9rem 1.1rem; }}
+  .sb-cabecera h1 {{ font-size: 1.5rem; }}
+  .sb-hero {{ padding: 1.4rem 1.3rem; }}
+  .sb-hero h1 {{ font-size: 1.8rem; }}
+  .sb-pie {{ justify-content: center; text-align: center; }}
 }}
 @media (max-width: 640px) {{
   .sb-cabecera img, .sb-cabecera .sb-chip {{ display: none; }}
