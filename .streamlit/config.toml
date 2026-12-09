@@ -1,0 +1,38 @@
+# SAVA Basic: identidad de SAVA Software (azul #1E3660 y blanco).
+# Es igual para todos los negocios; la marca propia del cliente es SAVA Stock.
+[theme]
+base = "light"
+primaryColor = "#1E3660"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5FB"
+textColor = "#14243F"
+linkColor = "#1E3660"
+baseRadius = "12px"
+buttonRadius = "12px"
+baseFontSize = 18
+headingFontSizes = ["2.1rem", "1.5rem", "1.25rem"]
+headingFontWeights = [800, 700, 700]
+showWidgetBorder = true
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 700
+dataframeHeaderBackgroundColor = "#1E3660"
+dataframeHeaderTextColor = "#FFFFFF"
+chartCategoricalColors = ["#1E3660", "#7FB3F5", "#3E6DB5", "#9AA5B8", "#14243F", "#C9D8EE"]
+
+[theme.sidebar]
+backgroundColor = "#14243F"
+secondaryBackgroundColor = "#1E3660"
+textColor = "#EAF2FF"
+primaryColor = "#7FB3F5"
+linkColor = "#7FB3F5"
+
+[server]
+enableXsrfProtection = true
+maxUploadSize = 10
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"

@@ -1,0 +1,45 @@
+categoria,nombre,presentacion,unidades_paquete,precio_ejemplo,precio_paquete_ejemplo,stock_minimo
+Alimentos,Arroz blanco,Bolsa 500 g,1,2600,0,20
+Alimentos,Arroz blanco,Bolsa 1 kg,1,4900,0,12
+Alimentos,Fríjol rojo,Bolsa 500 g,1,6200,0,8
+Alimentos,Lenteja,Bolsa 500 g,1,3800,0,8
+Alimentos,Azúcar,Bolsa 1 kg,1,4500,0,10
+Alimentos,Sal,Bolsa 500 g,1,1500,0,6
+Alimentos,Aceite vegetal,Botella 1 L,1,9800,0,8
+Alimentos,Pasta spaghetti,Paquete 250 g,1,2300,0,12
+Alimentos,Café molido,Bolsa 250 g,1,9500,0,6
+Alimentos,Chocolate de mesa,Pastilla 250 g,1,6800,0,6
+Alimentos,Huevos AA,Unidad,30,700,18500,60
+Alimentos,Galletas de soda,Paquete x6,1,3200,0,10
+Alimentos,Atún en aceite,Lata 160 g,1,5900,0,8
+Alimentos,Pan tajado,Bolsa 450 g,1,6500,0,5
+Alimentos,Papas fritas,Bolsa 45 g,12,2500,27000,24
+Alimentos,Chocolatina,Unidad 30 g,24,1800,39000,24
+Bebidas,Gaseosa cola,Botella 400 ml,12,2800,30000,24
+Bebidas,Gaseosa cola,"Botella 1,5 L",1,6200,0,10
+Bebidas,Agua sin gas,Botella 600 ml,24,1800,38000,24
+Bebidas,Jugo de caja,Caja 200 ml,24,1600,34000,24
+Bebidas,Bebida energizante,Lata 250 ml,1,4500,0,10
+Bebidas,Leche entera,Bolsa 1 L,1,4200,0,12
+Aseo y hogar,Jabón en barra para ropa,Barra 300 g,1,3500,0,10
+Aseo y hogar,Detergente en polvo,Bolsa 1 kg,1,11500,0,6
+Aseo y hogar,Lavaloza en crema,Pote 450 g,1,5400,0,6
+Aseo y hogar,Papel higiénico,Paquete x4,1,7200,0,10
+Aseo y hogar,Blanqueador,Botella 1 L,1,4300,0,6
+Aseo y hogar,Esponja de cocina,Unidad,1,1500,0,10
+Cuidado personal,Crema dental,Tubo 75 ml,1,5600,0,8
+Cuidado personal,Jabón de tocador,Barra 110 g,3,2900,8000,12
+Cuidado personal,Champú,Frasco 400 ml,1,15900,0,4
+Cuidado personal,Desodorante,Barra 50 g,1,12500,0,4
+Cuidado personal,Toallas higiénicas,Paquete x10,1,6900,0,6
+Papelería,Cuaderno cuadriculado,100 hojas,1,4500,0,10
+Papelería,Lapicero negro,Unidad,12,1200,12000,24
+Papelería,Lápiz negro,Unidad,12,900,9000,24
+Papelería,Borrador,Unidad,1,800,0,10
+Papelería,Pegante en barra,Unidad 21 g,1,3500,0,6
+Tecnología,Cable USB tipo C,1 m,1,15000,0,4
+Tecnología,Cargador de celular,Unidad,1,25000,0,3
+Tecnología,Pilas AA,Paquete x2,1,5500,0,6
+Otros,Bolsa de hielo,Bolsa 2 kg,1,3000,0,10
+Otros,Encendedor,Unidad,1,1500,0,10
+Otros,Velas,Paquete x6,1,4000,0,4

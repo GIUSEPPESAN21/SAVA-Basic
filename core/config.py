@@ -1,0 +1,59 @@
+"""Datos del negocio y preferencias, guardados en la hoja `config`.
+
+SAVA Basic es una plantilla cerrada: el propio negocio escribe aquí su
+nombre, ciudad y datos del recibo. No hay marca ni campos a la medida
+(eso es SAVA Stock).
+"""
+from __future__ import annotations
+
+import pandas as pd
+
+from core import schema
+from core.money import parse_pesos
+from core.storage import Store
+from core.textos import limpiar
+
+DEFAULTS: dict[str, str] = {
+    "negocio.nombre": "Mi negocio",
+    "negocio.ciudad": "",
+    "negocio.direccion": "",
+    "negocio.whatsapp": "",
+    "negocio.nit": "",
+    "recibo.mensaje": "¡Gracias por su compra!",
+    "caja.base_inicial": "0",
+}
+
+ETIQUETAS: dict[str, str] = {
+    "negocio.nombre": "Nombre del negocio",
+    "negocio.ciudad": "Ciudad",
+    "negocio.direccion": "Dirección",
+    "negocio.whatsapp": "WhatsApp del negocio (con 57)",
+    "negocio.nit": "NIT o cédula (opcional)",
+    "recibo.mensaje": "Mensaje al pie del recibo",
+}
+
+# Claves internas que el programa escribe (no aparecen en el formulario).
+INTERNAS = {"demo.activo"}
+
+
+def leer(store: Store) -> dict[str, str]:
+    cfg = dict(DEFAULTS)
+    df = store.tabla(schema.CONFIG)
+    for _, fila in df.iterrows():
+        cfg[str(fila["clave"])] = str(fila["valor"])
+    return cfg
+
+
+def guardar(store: Store, cambios: dict[str, str]) -> None:
+    with store.transaction("Actualiza datos del negocio") as tx:
+        df = tx.tabla(schema.CONFIG)
+        actual = {str(r["clave"]): str(r["valor"]) for _, r in df.iterrows()}
+        for clave, valor in cambios.items():
+            if clave not in DEFAULTS:
+                raise ValueError(f"Clave de configuración desconocida: {clave}")
+            if clave == "caja.base_inicial":
+                valor = str(parse_pesos(valor or "0"))
+                if int(valor) < 0:
+                    raise ValueError("La base de caja no puede ser negativa.")
+            actual[clave] = limpiar(valor, 300)
+        tx.reemplazar(schema.CONFIG, pd.DataFrame([{"clave": k, "valor": v} for k, v in sorted(actual.items())]))

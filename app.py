@@ -1,0 +1,78 @@
+"""SAVA Basic: inventario y ventas para cualquier negocio. Solo enrutado, sesión y acceso."""
+from __future__ import annotations
+
+import streamlit as st
+
+from core import auth
+from views import ajustes, caja, inicio, inventario, reportes, vender, ventas
+from views.contexto import estado_guardado, hay_nube, obtener_ctx, secreto
+from views.ui import encabezado, estilos, sello_sava
+
+st.set_page_config(page_title="SAVA Basic · Inventario y ventas", page_icon=":material/storefront:", layout="wide")
+estilos()
+
+
+def _login(nombre: str) -> None:
+    _, centro, _ = st.columns([1, 1.3, 1])
+    with centro:
+        st.write("")
+        encabezado(nombre, "Inventario y ventas · SAVA Basic")
+        configurada = secreto("APP_PASSWORD")
+        if not configurada and not hay_nube():
+            configurada = "demo"
+            st.info("Modo demostración sin base en la nube. Clave: **demo**")
+        if not configurada:
+            st.error("Falta APP_PASSWORD en los secrets de Streamlit. Ver DEPLOY.md.")
+            st.stop()
+        fallidos = st.session_state.get("intentos_fallidos", 0)
+        if auth.bloqueado(fallidos):
+            st.error("Demasiados intentos fallidos. Cierre esta pestaña y vuelva a intentarlo más tarde.")
+            st.stop()
+        with st.form("login"):
+            clave = st.text_input("Clave", type="password")
+            if st.form_submit_button("Entrar", type="primary", width="stretch"):
+                if auth.clave_valida(clave, configurada):
+                    st.session_state["autenticado"] = True
+                    st.session_state["intentos_fallidos"] = 0
+                    st.rerun()
+                st.session_state["intentos_fallidos"] = fallidos + 1
+                st.error("Clave incorrecta.")
+
+
+def main() -> None:
+    ctx = obtener_ctx()
+    nombre = ctx.cfg.get("negocio.nombre") or "Mi negocio"
+    if not st.session_state.get("autenticado"):
+        _login(nombre)
+        return
+
+    st.logo("assets/sava-claro.png", size="large")
+    with st.sidebar:
+        ciudad = ctx.cfg.get("negocio.ciudad", "")
+        st.caption(f"{nombre} · {ciudad}" if ciudad else nombre)
+        if ctx.es_demo:
+            st.warning("Datos de demostración", icon=":material/science:")
+        if not ctx.en_la_nube:
+            st.caption("Sin base en la nube: los cambios se pierden al reiniciar.")
+        estado_guardado(ctx)
+
+    paginas = [
+        st.Page(lambda: inicio.render(ctx), title="Hoy", icon=":material/today:", url_path="hoy", default=True),
+        st.Page(lambda: vender.render(ctx), title="Vender", icon=":material/point_of_sale:", url_path="vender"),
+        st.Page(lambda: inventario.render(ctx), title="Inventario", icon=":material/inventory_2:", url_path="inventario"),
+        st.Page(lambda: ventas.render(ctx), title="Ventas", icon=":material/receipt_long:", url_path="ventas"),
+        st.Page(lambda: caja.render(ctx), title="Cuadre de caja", icon=":material/payments:", url_path="caja"),
+        st.Page(lambda: reportes.render(ctx), title="Reportes", icon=":material/insights:", url_path="reportes"),
+        st.Page(lambda: ajustes.render(ctx), title="Ajustes", icon=":material/settings:", url_path="ajustes"),
+    ]
+    nav = st.navigation(paginas)
+    with st.sidebar:
+        st.divider()
+        if st.button("Salir", icon=":material/logout:", width="stretch"):
+            st.session_state.clear()
+            st.rerun()
+        sello_sava(fondo_oscuro=True, con_logo=False)
+    nav.run()
+
+
+main()
