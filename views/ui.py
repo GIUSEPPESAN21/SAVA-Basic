@@ -120,6 +120,7 @@ CSS = f"""
 .sb-hero .sb-firma {{ margin-top: 1.2rem; color: #AFC4F7; font-size: .92rem; }}
 
 .sb-clientes {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .9rem; }}
+@media (min-width: 900px) {{ .sb-clientes {{ grid-template-columns: repeat(3, 1fr); }} }}
 .sb-cliente {{ background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 14px; padding: .9rem; text-align: center; }}
 .sb-cliente img {{ height: 64px; max-width: 100%; object-fit: contain; }}
 .sb-cliente b {{ display: block; margin-top: .45rem; color: {TINTA}; }}

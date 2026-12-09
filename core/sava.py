@@ -144,6 +144,10 @@ CLIENTES: tuple[Cliente, ...] = (
             "https://www.instagram.com/bugaaccesorios"),
     Cliente("NuwandaPlay", "clientes/nuwandaplay.jpg", "Figuras y videojuegos · Buga",
             "https://www.instagram.com/nuwandaplay"),
+    Cliente("Forro Motos", "clientes/forromotos.png", "Tapizados de motocicleta · Buga",
+            "https://www.instagram.com/forro_motos_"),
+    Cliente("Humo & Grill", "clientes/humogrill.png", "Ahumados y parrilla · Buga",
+            "https://www.instagram.com/humogrill09"),
 )
 
 NOTA_DIAN = "SAVA trabaja junto a tu facturador electrónico (Alegra, Siigo u otro); no emite factura ante la DIAN."
