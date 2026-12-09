@@ -1,12 +1,13 @@
 """Conexión con la base y utilidades compartidas por las pantallas (solo interfaz)."""
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 
 import streamlit as st
 
 from core import config as cfg_mod
-from core import demo, schema
+from core import demo, sava, schema
 from core.inventario import pedido_sugerido, stock_por_sku, tabla_inventario
 from core.money import format_cop
 from core.storage import BaseNoDisponibleError, ConflictoError, GitHubBackend, MemoryBackend, Store
@@ -18,6 +19,7 @@ class Ctx:
     store: Store
     cfg: dict[str, str]
     en_la_nube: bool
+    demo_publica: bool = False
 
     @property
     def es_demo(self) -> bool:
@@ -33,6 +35,11 @@ def _secreto(nombre: str, defecto: str = "") -> str:
 
 def secreto(nombre: str, defecto: str = "") -> str:
     return _secreto(nombre, defecto)
+
+
+def es_demo_publica() -> bool:
+    """`DEMO_PUBLICA = "si"` en los secrets: demo de SAVA para posibles clientes (clave visible, ajustes bloqueados)."""
+    return _secreto("DEMO_PUBLICA").strip().lower() in ("si", "sí", "true", "1")
 
 
 def hay_nube() -> bool:
@@ -60,7 +67,30 @@ def obtener_ctx() -> Ctx:
         _secreto("GITHUB_BRANCH", "main"),
         _secreto("GITHUB_DB_PATH", "SAVA_BASIC_DB.xlsx"),
     )
-    return Ctx(store=store, cfg=cfg_mod.leer(store), en_la_nube=nube)
+    publica = es_demo_publica()
+    cfg = cfg_mod.leer(store)
+    if publica:
+        cfg = _mantener_demo(store, cfg)
+    return Ctx(store=store, cfg=cfg, en_la_nube=nube, demo_publica=publica)
+
+
+_LOCK_DEMO = threading.Lock()
+
+
+def _mantener_demo(store: Store, cfg: dict[str, str]) -> dict[str, str]:
+    """Demo pública: si la base está vacía o la demo es de otro día, se regenera (una sola vez)."""
+    hoy = local_date(now_utc())
+    if not (store.tabla(schema.PRODUCTOS).empty or demo.necesita_renovar(cfg, hoy)):
+        return cfg
+    with _LOCK_DEMO:
+        cfg = cfg_mod.leer(store)
+        if store.tabla(schema.PRODUCTOS).empty or demo.necesita_renovar(cfg, hoy):
+            try:
+                with st.spinner("Preparando la demostración de hoy…"):
+                    demo.cargar_demo(store)
+            except (ConflictoError, BaseNoDisponibleError):
+                return cfg
+        return cfg_mod.leer(store)
 
 
 def recargar_base(ctx: Ctx) -> None:
@@ -77,6 +107,8 @@ def ejecutar(accion, exito: str | None = None):
         return None
     except BaseNoDisponibleError as exc:
         st.error(f"No se pudo guardar en la nube. Revise la conexión a internet. Detalle: {exc}")
+        st.link_button("Avisar a SAVA por WhatsApp", sava.enlace_soporte(detalle=f"Error al guardar: {exc}"),
+                       icon=":material/support_agent:")
         return None
     except ValueError as exc:
         st.error(str(exc))

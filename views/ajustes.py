@@ -3,27 +3,31 @@ from __future__ import annotations
 
 import streamlit as st
 
-from core import config, demo
+from core import config, demo, sava
 from core.timeutil import BOGOTA, now_utc
 from views.contexto import Ctx, ejecutar
-from views.ui import encabezado, sello_sava
+from views.ui import boton_whatsapp, encabezado, imagen_b64
 
 
 def render(ctx: Ctx) -> None:
     encabezado("Ajustes", "Datos del negocio, respaldo y demostración")
 
-    st.subheader("Datos del negocio", anchor=False)
-    st.caption("Estos datos salen en el encabezado del programa, en el recibo y en el informe PDF.")
-    with st.form("negocio"):
-        valores = {}
-        c1, c2 = st.columns(2)
-        for k, (clave, etiqueta) in enumerate(config.ETIQUETAS.items()):
-            valores[clave] = (c1 if k % 2 == 0 else c2).text_input(etiqueta, value=ctx.cfg.get(clave, ""))
-        valores["caja.base_inicial"] = st.text_input("Base de caja habitual (pesos)",
-                                                     value=ctx.cfg.get("caja.base_inicial", "0"))
-        if st.form_submit_button("Guardar", type="primary"):
-            if ejecutar(lambda: config.guardar(ctx.store, valores) or True, "Datos guardados"):
-                st.rerun()
+    if ctx.demo_publica:
+        st.info("Esta es la **demo pública** de SAVA Basic: los datos del negocio y el borrado están bloqueados. "
+                "La demostración se renueva sola cada día.", icon=":material/lock:")
+    else:
+        st.subheader("Datos del negocio", anchor=False)
+        st.caption("Estos datos salen en el encabezado del programa, en el recibo y en el informe PDF.")
+        with st.form("negocio"):
+            valores = {}
+            c1, c2 = st.columns(2)
+            for k, (clave, etiqueta) in enumerate(config.ETIQUETAS.items()):
+                valores[clave] = (c1 if k % 2 == 0 else c2).text_input(etiqueta, value=ctx.cfg.get(clave, ""))
+            valores["caja.base_inicial"] = st.text_input("Base de caja habitual (pesos)",
+                                                         value=ctx.cfg.get("caja.base_inicial", "0"))
+            if st.form_submit_button("Guardar", type="primary"):
+                if ejecutar(lambda: config.guardar(ctx.store, valores) or True, "Datos guardados"):
+                    st.rerun()
 
     st.subheader("Base de datos y respaldo", anchor=False)
     st.markdown(f"Base: **{ctx.store.backend.descripcion()}**")
@@ -62,26 +66,32 @@ def render(ctx: Ctx) -> None:
         if st.button("Cargar datos de demostración", disabled=not ok_demo):
             if ejecutar(lambda: demo.cargar_demo(ctx.store) or True, "Demostración cargada"):
                 st.rerun()
-        st.divider()
-        st.markdown("**Empezar con datos reales** borra ventas, movimientos y cierres de caja. "
-                    "Puede conservar el catálogo (queda con stock en cero) o borrarlo también.")
-        conservar = st.toggle("Conservar el catálogo de productos", value=False)
-        ok_real = st.checkbox("Entiendo que esto borra las ventas y el stock", key="ok_real")
-        if st.button("Empezar con datos reales", type="primary", disabled=not ok_real):
-            if ejecutar(lambda: demo.empezar_en_limpio(ctx.store, conservar) or True, "Listo para operar"):
-                st.rerun()
+        if not ctx.demo_publica:
+            _empezar_en_limpio(ctx)
 
     st.subheader("Acerca del programa", anchor=False)
     with st.container(border=True):
         izq, der = st.columns([1, 2.2], vertical_alignment="center")
-        with izq:
-            sello_sava(fondo_oscuro=False)
+        izq.html(f"<img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software' style='width:100%;max-width:220px'>")
         der.markdown(
-            "**SAVA Basic** · plan estándar de SAVA Software, igual para todos los negocios.  \n"
+            f"**{sava.PRODUCTO}** · plan estándar de **{sava.EMPRESA}**, igual para todos los negocios.  \n"
             "Incluye: venta con lector de código de barras, inventario con alertas de stock mínimo y pedido "
             "sugerido, historial y anulación de ventas, cuadre de caja, reportes con informe en PDF y un acceso "
             "con clave.  \n"
-            "¿Necesita su marca, campos a la medida, usuarios por rol o resumen con IA? Eso es **SAVA Stock**: "
-            "escríbanos por WhatsApp.  \n"
-            "SAVA no emite factura electrónica DIAN: trabaja junto al facturador del negocio."
+            "¿Necesita su marca, campos a la medida, usuarios por rol o resumen con IA? Eso es **SAVA Stock**. "
+            "Vea los planes en **Conozca SAVA**.  \n"
+            f"{sava.NOTA_DIAN}"
         )
+        boton_whatsapp(f"Soporte por WhatsApp · {sava.TELEFONO}",
+                       sava.enlace_soporte(ctx.cfg.get("negocio.nombre", ""), "Ajustes"))
+
+
+def _empezar_en_limpio(ctx: Ctx) -> None:
+    st.divider()
+    st.markdown("**Empezar con datos reales** borra ventas, movimientos y cierres de caja. "
+                "Puede conservar el catálogo (queda con stock en cero) o borrarlo también.")
+    conservar = st.toggle("Conservar el catálogo de productos", value=False)
+    ok_real = st.checkbox("Entiendo que esto borra las ventas y el stock", key="ok_real")
+    if st.button("Empezar con datos reales", type="primary", disabled=not ok_real):
+        if ejecutar(lambda: demo.empezar_en_limpio(ctx.store, conservar) or True, "Listo para operar"):
+            st.rerun()

@@ -46,7 +46,7 @@ def test_login():
     assert not any(t.label == "Clave" for t in at.text_input)  # ya no está el formulario de acceso
 
 
-@pytest.mark.parametrize("modulo", ["inicio", "vender", "inventario", "ventas", "caja", "reportes", "ajustes"])
+@pytest.mark.parametrize("modulo", ["inicio", "vender", "inventario", "ventas", "caja", "reportes", "ajustes", "empresa"])
 def test_cada_pantalla_carga(modulo):
     _vista(modulo)
 

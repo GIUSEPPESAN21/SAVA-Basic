@@ -34,3 +34,10 @@ Busque una venta, reenvíe el recibo o anúlela con el motivo (las unidades vuel
 
 ## Respaldo
 **Ajustes → Descargar respaldo completo** baja toda la base en Excel. Guárdelo de vez en cuando.
+
+## Soporte de SAVA
+- En todas las pantallas está el botón verde **«¿Algo falló? Escríbenos»**: abre el WhatsApp de SAVA
+  (+57 322 207 4527) con el mensaje ya escrito con su negocio y la pantalla donde está.
+- Si una pantalla muestra «Algo salió mal», use **Reportar la falla a SAVA por WhatsApp**: el mensaje lleva el
+  detalle del error para que lo resolvamos rápido. Sus datos quedan a salvo.
+- En **Conozca SAVA** están los planes, servicios y todos nuestros canales de contacto.

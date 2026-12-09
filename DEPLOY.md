@@ -36,6 +36,20 @@ Cada negocio tiene **su propia app** en Streamlit Community Cloud y **su propia 
    (`APP_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` del negocio).
 5. Deploy. Entrar con la clave, ir a **Hoy** y pulsar *Cargar datos de demostración* si se va a mostrar.
 
+## 3b. Demo pública para posibles clientes
+
+La app `sava-basic` es la demo de SAVA. En sus secrets, además de lo anterior:
+
+```toml
+APP_PASSWORD = "<clave de la demo>"
+GITHUB_REPO = "GIUSEPPESAN21/SAVA-Basic-Database"
+DEMO_PUBLICA = "si"
+```
+
+Con `DEMO_PUBLICA = "si"`: la pantalla de acceso muestra la clave, Ajustes y el borrado quedan bloqueados y la
+demostración se regenera sola una vez al día (así «Hoy» siempre tiene ventas). **Nunca** poner `DEMO_PUBLICA` en la
+app de un cliente.
+
 ## 4. Entrega a un negocio
 
 1. Ajustes → *Empezar con datos reales* (borra ventas y movimientos del demo).

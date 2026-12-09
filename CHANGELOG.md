@@ -1,5 +1,19 @@
 # Cambios
 
+## 0.2.0 · 2026-12-08
+- Identidad oficial de SAVA Software (la misma del sitio web): tipografía Inter autoalojada, azul #2563EB,
+  tinta #0F172A, logos oficiales en la barra lateral, el acceso, la cabecera de cada pantalla (colibrí), el pie de
+  página, el recibo y el informe PDF.
+- Nueva página **Conozca SAVA**: quiénes somos, fundador y CEO (Joseph Javier Sánchez Acuña), planes Basic,
+  Stock y Licencia (sin precios, cotización por WhatsApp), servicios Stock, NFC, Setup y Care, negocios que
+  confían en SAVA (con autorización) y todos los canales de contacto.
+- Soporte por WhatsApp en todo el programa: botón flotante «¿Algo falló? Escríbenos» con el mensaje ya escrito
+  (programa, negocio y pantalla), botón en la barra lateral y en el acceso, y reporte de fallas con el detalle
+  del error cuando una pantalla falla o la nube no responde.
+- Demo pública para posibles clientes (`DEMO_PUBLICA`): clave visible en el acceso, Ajustes y borrado bloqueados,
+  y demostración renovada cada día. El negocio de la demo es «Tienda demo · SAVA Basic», Buga.
+- Pantalla de acceso nueva con la propuesta de valor de SAVA Basic.
+
 ## 0.1.0 · 2026-12-08
 - Primera versión de SAVA Basic: programa estándar de inventario y ventas para cualquier comercio, construido
   sobre la base probada de SAVA Stock (almacenamiento atómico en repo privado de GitHub con control por sha y

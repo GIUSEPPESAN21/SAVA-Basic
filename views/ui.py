@@ -1,55 +1,152 @@
 """Piezas visuales compartidas (solo interfaz, sin lógica de negocio).
 
-Todo es HTML/CSS estático y liviano: no agrega cálculos ni recargas.
-Solo se usan selectores `data-testid` estables de Streamlit.
+Identidad de SAVA Software tomada del sitio oficial: tipografía Inter,
+azul #2563EB, tinta #0F172A y verde WhatsApp #25D366. Todo es HTML/CSS
+estático y liviano; solo se usan selectores `data-testid` estables de
+Streamlit y clases propias `.sb-*`.
 """
 from __future__ import annotations
 
+import base64
+from functools import cache
 from html import escape
 from pathlib import Path
 
 import streamlit as st
 
-# Colores de SAVA Software. SAVA Basic usa siempre esta identidad: la marca
-# propia del negocio (colores, logo) es parte de SAVA Stock.
-AZUL = "#1E3660"
-CELESTE = "#7FB3F5"
-AZUL_OSCURO = "#14243F"
+from core import sava
 
-# Contenido centrado con ancho máximo cómodo de leer, y un poco menos de
-# espacio vacío arriba. Botones y campos un poco más altos para tocar fácil.
+AZUL = "#2563EB"
+AZUL_OSCURO = "#1D4ED8"
+AZUL_SUAVE = "#7FA8FF"
+AZUL_CLARO = "#EFF4FF"
+TINTA = "#0F172A"
+GRIS = "#475569"
+LINEA = "#E2E8F0"
+VERDE_WA = "#25D366"
+
+_RAIZ = Path(__file__).resolve().parent.parent / "assets"
+
+# Ícono de chat como imagen (Streamlit no deja pasar <svg> dentro de st.html).
+_ICONO_CHAT_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M12 2a10 10 0 0 0-8.6 "
+    "15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 "
+    "20.2z'/><path fill='white' d='M16.5 14.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 "
+    "6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 "
+    "0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2z'/></svg>"
+)
+_ICONO_CHAT = (
+    "<img alt='' width='20' height='20' src='data:image/svg+xml;base64,"
+    + base64.b64encode(_ICONO_CHAT_SVG.encode()).decode("ascii") + "'>"
+)
+
 CSS = f"""
 <style>
 [data-testid='stMainBlockContainer'] {{
-  max-width: 1240px; margin: 0 auto; padding-top: 1.6rem; padding-bottom: 3rem;
+  max-width: 1240px; margin: 0 auto; padding-top: 1.4rem; padding-bottom: 5.5rem;
 }}
 /* Sin íconos de Streamlit arriba a la derecha (menú, compartir, GitHub, estrella, desplegar).
    No se oculta stHeader completo: ahí vive el botón para volver a abrir la barra lateral. */
 [data-testid='stToolbarActions'], [data-testid='stToolbarActionButton'], [data-testid='stMainMenu'],
 [data-testid='stAppDeployButton'], [data-testid='stDecoration'] {{ display: none !important; }}
 [data-testid='stHeader'] {{ background: transparent; }}
-[data-testid='stMetric'] {{ background: #FFFFFF; }}
-[data-testid='stMetricLabel'] p {{ font-size: 1rem; color: #4A4A4A; }}
-[data-testid='stBaseButton-primary'], [data-testid='stBaseButton-secondary'] {{ min-height: 2.9rem; }}
-[data-testid='stTextInputRootElement'] input {{ font-size: 1.05rem; }}
-[data-testid='stSidebarNav'] a span {{ font-size: 1.05rem; }}
+[data-testid='stMetric'] {{ background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,.05); }}
+[data-testid='stMetricLabel'] p {{ font-size: .98rem; color: {GRIS}; font-weight: 500; }}
+[data-testid='stBaseButton-primary'], [data-testid='stBaseButton-secondary'] {{ min-height: 2.8rem; font-weight: 600; }}
+[data-testid='stTextInputRootElement'] input {{ font-size: 1.02rem; }}
+[data-testid='stSidebarNav'] a span {{ font-size: 1.02rem; font-weight: 500; }}
 /* Tarjetas de Vender: rejilla que llena la fila (2 por fila en portátil, 3 o más en monitor grande). */
 [data-testid='stLayoutWrapper']:has(> [class*='st-key-tarjeta_']) {{
   flex: 1 1 200px !important; min-width: 200px; max-width: 340px;
 }}
+
 .sb-cabecera {{
-  background: {AZUL}; color: #EAF2FF; border-radius: 16px; padding: 1.1rem 1.5rem;
-  margin: 0 0 1.2rem 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  border-bottom: 4px solid {CELESTE};
+  background: linear-gradient(120deg, {TINTA} 0%, #13306E 55%, {AZUL_OSCURO} 100%);
+  color: #FFFFFF; border-radius: 18px; padding: 1.15rem 1.5rem; margin: 0 0 1.3rem 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  box-shadow: 0 8px 24px rgba(29,78,216,.18);
 }}
-.sb-cabecera h1 {{ color: #FFFFFF; font-size: 2rem; margin: 0; padding: 0; line-height: 1.15; }}
-.sb-cabecera .sb-sub {{ color: {CELESTE}; font-size: 1rem; margin-top: .25rem; }}
+.sb-cabecera h1 {{ color: #FFFFFF; font-size: 1.95rem; margin: 0; padding: 0; line-height: 1.15; font-weight: 800;
+  letter-spacing: -.01em; }}
+.sb-cabecera .sb-sub {{ color: #C7D7FE; font-size: 1rem; margin-top: .3rem; }}
+.sb-cabecera .sb-der {{ display: flex; align-items: center; gap: .9rem; }}
 .sb-cabecera .sb-chip {{
-  border: 1px solid {CELESTE}; color: {CELESTE}; border-radius: 999px; padding: .3rem .9rem;
-  font-size: .95rem; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.35); color: #FFFFFF; background: rgba(255,255,255,.08);
+  border-radius: 999px; padding: .3rem .9rem; font-size: .9rem; white-space: nowrap;
+}}
+.sb-cabecera img {{ height: 46px; width: auto; opacity: .95; }}
+
+.sb-pie {{
+  margin-top: 2.6rem; border-top: 1px solid {LINEA}; padding-top: 1.1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  color: {GRIS}; font-size: .92rem;
+}}
+.sb-pie .sb-marca {{ display: flex; align-items: center; gap: .9rem; }}
+.sb-pie img {{ height: 34px; width: auto; }}
+.sb-pie b {{ color: {TINTA}; }}
+.sb-pie a {{ color: {AZUL}; text-decoration: none; font-weight: 600; }}
+.sb-pie .sb-redes a {{ margin-left: .8rem; }}
+
+.sb-wa {{
+  display: inline-flex; align-items: center; gap: .5rem; background: {VERDE_WA}; color: #FFFFFF !important;
+  border-radius: 999px; padding: .55rem 1.05rem; font-weight: 700; text-decoration: none !important;
+  box-shadow: 0 6px 18px rgba(37,211,102,.35); font-size: .95rem;
+}}
+.sb-wa:hover {{ filter: brightness(.95); }}
+.sb-flotante {{ position: fixed; right: 22px; bottom: 20px; z-index: 999990; }}
+
+.sb-tarjeta {{
+  background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 16px; padding: 1.1rem 1.2rem; height: 100%;
+  box-shadow: 0 1px 3px rgba(15,23,42,.05);
+}}
+.sb-tarjeta h3 {{ margin: 0 0 .15rem 0; font-size: 1.2rem; color: {TINTA}; font-weight: 700; }}
+.sb-tarjeta .sb-etq {{ color: {AZUL}; font-weight: 600; font-size: .9rem; text-transform: uppercase;
+  letter-spacing: .04em; }}
+.sb-tarjeta p {{ color: {GRIS}; margin: .45rem 0; }}
+.sb-tarjeta ul {{ margin: .3rem 0 0 0; padding-left: 1.1rem; color: {TINTA}; }}
+.sb-tarjeta li {{ margin: .18rem 0; }}
+.sb-tarjeta.sb-actual {{ border: 2px solid {AZUL}; background: {AZUL_CLARO}; }}
+
+.sb-hero {{
+  background: linear-gradient(135deg, {TINTA} 0%, #13306E 60%, {AZUL_OSCURO} 100%); color: #FFFFFF;
+  border-radius: 22px; padding: 2rem 2.1rem; box-shadow: 0 12px 32px rgba(29,78,216,.22);
+}}
+.sb-hero img.sb-logo {{ height: 54px; width: auto; }}
+.sb-hero h1 {{ color: #FFFFFF; font-size: 2.3rem; line-height: 1.1; margin: 1.1rem 0 .4rem 0; font-weight: 800; }}
+.sb-hero .sb-acento {{ color: {AZUL_SUAVE}; }}
+.sb-hero p {{ color: #D7E2FF; font-size: 1.05rem; margin: .3rem 0; }}
+.sb-hero ul {{ color: #FFFFFF; margin: .9rem 0 0 0; padding-left: 1.2rem; }}
+.sb-hero li {{ margin: .25rem 0; }}
+.sb-hero .sb-firma {{ margin-top: 1.2rem; color: #AFC4F7; font-size: .92rem; }}
+
+.sb-clientes {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .9rem; }}
+.sb-cliente {{ background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 14px; padding: .9rem; text-align: center; }}
+.sb-cliente img {{ height: 64px; max-width: 100%; object-fit: contain; }}
+.sb-cliente b {{ display: block; margin-top: .45rem; color: {TINTA}; }}
+.sb-cliente span {{ color: {GRIS}; font-size: .85rem; }}
+a.sb-cliente, a.sb-cliente * {{ text-decoration: none !important; }}
+a.sb-cliente:hover {{ border-color: {AZUL}; }}
+
+.sb-ceo {{ display: flex; gap: 1.2rem; align-items: center; }}
+.sb-ceo .sb-avatar {{
+  width: 84px; height: 84px; border-radius: 50%; flex: 0 0 84px; display: flex; align-items: center;
+  justify-content: center; background: linear-gradient(135deg, {TINTA}, {AZUL}); color: #FFFFFF;
+  font-size: 1.9rem; font-weight: 800;
+}}
+@media (max-width: 640px) {{
+  .sb-cabecera img, .sb-cabecera .sb-chip {{ display: none; }}
+  .sb-flotante .sb-texto {{ display: none; }}
 }}
 </style>
 """
+
+
+@cache
+def imagen_b64(nombre: str) -> str:
+    """Data URI de una imagen de `assets/` (para usarla dentro de HTML)."""
+    ruta = _RAIZ / nombre
+    tipo = "image/png" if ruta.suffix == ".png" else "image/jpeg"
+    return f"data:{tipo};base64,{base64.b64encode(ruta.read_bytes()).decode('ascii')}"
 
 
 def estilos() -> None:
@@ -57,31 +154,55 @@ def estilos() -> None:
 
 
 def encabezado(titulo: str, subtitulo: str = "", etiqueta: str = "") -> None:
-    """Franja azul SAVA: título de la pantalla, subtítulo y una etiqueta opcional."""
+    """Franja azul SAVA con el colibrí: título de la pantalla, subtítulo y una etiqueta opcional."""
     sub = f"<div class='sb-sub'>{escape(subtitulo)}</div>" if subtitulo else ""
     chip = f"<div class='sb-chip'>{escape(etiqueta)}</div>" if etiqueta else ""
-    st.html(f"<div class='sb-cabecera'><div><h1>{escape(titulo)}</h1>{sub}</div>{chip}</div>")
-
-
-SAVA = {
-    "lema": "Software + IA para pymes",
-    "zona": "Buga · Tuluá · Cali",
-    "whatsapp": "573222074527",
-    "whatsapp_txt": "322 207 4527",
-    "instagram": "savasoftware",
-    "web": "https://savasoftware.streamlit.app",
-}
-_RAIZ = Path(__file__).resolve().parent.parent / "assets"
-
-
-def sello_sava(fondo_oscuro: bool = True, con_logo: bool = True) -> None:
-    """Sello pequeño de SAVA (logo + datos de contacto) para la barra lateral y Ajustes."""
-    if con_logo:
-        logo = _RAIZ / ("sava-claro.png" if fondo_oscuro else "sava-oscuro.png")
-        st.image(str(logo), width=96)
-    st.caption(
-        f"**SAVA Basic** · desarrollado por **SAVA Software** · {SAVA['lema']} · {SAVA['zona']}  \n"
-        f"[WhatsApp {SAVA['whatsapp_txt']}](https://wa.me/{SAVA['whatsapp']}) · "
-        f"[@{SAVA['instagram']}](https://instagram.com/{SAVA['instagram']}) · "
-        f"[savasoftware.streamlit.app]({SAVA['web']})"
+    st.html(
+        f"<div class='sb-cabecera'><div><h1>{escape(titulo)}</h1>{sub}</div>"
+        f"<div class='sb-der'>{chip}<img src='{imagen_b64('colibri_blanco.png')}' alt='SAVA'></div></div>"
     )
+
+
+def boton_whatsapp(texto: str, enlace: str, flotante: bool = False) -> None:
+    """Botón verde de WhatsApp (se abre en una pestaña nueva)."""
+    boton = (f"<a class='sb-wa' href='{escape(enlace)}' target='_blank' rel='noopener noreferrer'>"
+             f"{_ICONO_CHAT}<span class='sb-texto'>{escape(texto)}</span></a>")
+    st.html(f"<div class='sb-flotante'>{boton}</div>" if flotante else boton)
+
+
+def soporte_flotante(negocio: str, pantalla: str = "") -> None:
+    """Botón fijo abajo a la derecha, en todas las pantallas: «¿Algo falló? Escríbenos»."""
+    boton_whatsapp("¿Algo falló? Escríbenos", sava.enlace_soporte(negocio, pantalla), flotante=True)
+
+
+def pie_sava() -> None:
+    """Pie de página con el logo y los datos de SAVA, al final de cada pantalla."""
+    redes = "".join(
+        f"<a href='{escape(url)}' target='_blank' rel='noopener noreferrer'>{escape(nombre)}</a>"
+        for nombre, url in sava.REDES
+    )
+    st.html(
+        "<div class='sb-pie'>"
+        f"<div class='sb-marca'><img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software'>"
+        f"<div><b>{sava.PRODUCTO}</b> · desarrollado por <b>{sava.EMPRESA}</b><br>"
+        f"{sava.LEMA} · {sava.ZONA} · Soporte {sava.TELEFONO}</div></div>"
+        f"<div class='sb-redes'>{redes}</div>"
+        "</div>"
+    )
+
+
+def sello_sidebar(negocio: str) -> None:
+    """Bloque de SAVA al final de la barra lateral: soporte y contacto."""
+    boton_whatsapp("Soporte por WhatsApp", sava.enlace_soporte(negocio))
+    st.caption(
+        f"**{sava.PRODUCTO}** · por **{sava.EMPRESA}**  \n{sava.LEMA} · {sava.ZONA}  \n"
+        f"[{sava.TELEFONO}](https://wa.me/{sava.WHATSAPP}) · "
+        f"[@{sava.INSTAGRAM_USUARIO}]({sava.INSTAGRAM})"
+    )
+
+
+def tarjeta(titulo: str, etiqueta: str, linea: str, items: tuple[str, ...] | list[str], actual: bool = False) -> str:
+    lis = "".join(f"<li>{escape(i)}</li>" for i in items)
+    clase = "sb-tarjeta sb-actual" if actual else "sb-tarjeta"
+    return (f"<div class='{clase}'><div class='sb-etq'>{escape(etiqueta)}</div><h3>{escape(titulo)}</h3>"
+            f"<p>{escape(linea)}</p><ul>{lis}</ul></div>")

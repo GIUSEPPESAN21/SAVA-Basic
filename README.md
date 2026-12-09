@@ -19,6 +19,11 @@ productos con la plantilla de Excel.
 | **Cuadre de caja** | Cierre diario: base + ventas en efectivo frente a lo contado, con historial. |
 | **Reportes** | Indicadores, ventas por día, por hora, por categoría y por producto, resumen automático e informe en PDF. |
 | **Ajustes** | Datos del negocio, respaldo en Excel, modo demostración y paso a datos reales. |
+| **Conozca SAVA** | Quiénes somos, fundador y CEO, planes, servicios, negocios que confían en SAVA y contacto. |
+
+En **todas** las pantallas hay un botón verde **«¿Algo falló? Escríbenos»** que abre el WhatsApp de SAVA con el
+mensaje ya escrito (programa, negocio y pantalla). Si una pantalla falla, el programa lo dice con un mensaje
+amable y ofrece reportarlo por WhatsApp con el detalle del error.
 
 Un solo acceso con clave. No incluye (son de SAVA Stock o de la licencia): marca propia del negocio,
 campos o catálogos a la medida, usuarios por rol ni resumen con IA.
@@ -43,9 +48,12 @@ core/           # lógica de negocio pura y probada, sin Streamlit
   analisis.py   # indicadores y resumen automático
   reporte_pdf.py
   catalogo.py   # plantilla de carga masiva y catálogo de demostración
+  sava.py       # datos oficiales de SAVA Software y enlaces de soporte por WhatsApp
   demo.py       # datos de demostración (ficticios)
   money.py / timeutil.py  # pesos enteros y hora de Bogotá
 data/catalogo_demo.csv  # 44 productos genéricos con precios DE EJEMPLO (solo demo)
+assets/                 # logos oficiales de SAVA y de clientes autorizados
+static/fonts/           # tipografía Inter autoalojada (SIL Open Font License)
 ```
 
 Reglas: dinero en `int` COP; cortes de día en `America/Bogota`; toda escritura en `store.transaction()`;
@@ -61,5 +69,16 @@ ruff check . && pytest -q --cov=core
 ```
 
 Despliegue y token: ver [DEPLOY.md](DEPLOY.md). Uso diario: ver [MANUAL_USUARIO.md](MANUAL_USUARIO.md).
+
+## SAVA Software
+
+**SAVA Software** · Software + IA para pymes · Buga, Tuluá y Cali (Valle del Cauca, Colombia).
+Fundador y CEO: **Joseph Javier Sánchez Acuña**.
+
+- WhatsApp y soporte: [+57 322 207 4527](https://wa.me/573222074527)
+- Sitio web: [savasoftware.streamlit.app](https://savasoftware.streamlit.app)
+- Instagram: [@savasoftware](https://www.instagram.com/savasoftware) ·
+  TikTok: [@sava_tech_ia](https://www.tiktok.com/@sava_tech_ia) ·
+  [LinkedIn](https://www.linkedin.com/company/savasoftware/)
 
 © 2026 SAVA Software. Todos los derechos reservados (ver [LICENSE](LICENSE)).

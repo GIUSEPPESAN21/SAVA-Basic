@@ -240,6 +240,7 @@ def test_recibo_y_whatsapp(store_con_productos):
     txt = recibo_texto(v, items, config.leer(store_con_productos))
     assert "TOTAL: $ 19.000" in txt and "Cambio: $ 31.000" in txt and "no es factura electrónica" in txt
     assert "Gaseosa cola · Botella 400 ml" in txt and "Descuento" in txt
+    assert "Sistema SAVA Basic · SAVA Software · savasoftware.streamlit.app" in txt
     assert enlace_whatsapp("hola mundo", "315 000 0000").startswith("https://wa.me/573150000000?text=hola%20mundo")
 
 

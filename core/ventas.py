@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 import pandas as pd
 
-from core import schema
+from core import sava, schema
 from core.inventario import etiqueta, stock_por_sku
 from core.money import format_cop
 from core.storage import Store
@@ -244,7 +244,8 @@ def recibo_texto(venta: dict, lineas: list[Linea] | pd.DataFrame, cfg: dict[str,
     partes.append(f"Pago: {venta['medio_pago']}")
     if venta["medio_pago"] == "Efectivo":
         partes.append(f"Recibido: {format_cop(int(venta['recibido']))} · Cambio: {format_cop(int(venta['cambio']))}")
-    partes += ["", "Comprobante interno, no es factura electrónica.", cfg.get("recibo.mensaje", "")]
+    partes += ["", "Comprobante interno, no es factura electrónica.", cfg.get("recibo.mensaje", ""),
+               "", f"Sistema {sava.PRODUCTO} · {sava.EMPRESA} · {sava.WEB.removeprefix('https://')}"]
     return "\n".join(p for p in partes if p is not None)
 
 

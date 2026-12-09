@@ -11,7 +11,7 @@ from core.timeutil import hora_colombiana, local_date, now_utc
 from views.contexto import Ctx, con_pesos, cop, pedido
 from views.ui import encabezado
 
-_AZUL = "#1E3660"
+_AZUL = "#2563EB"
 _CFG = {"displayModeBar": False}
 
 

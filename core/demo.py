@@ -7,11 +7,11 @@ de empezar a operar se borra con «Empezar con datos reales».
 from __future__ import annotations
 
 import random
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pandas as pd
 
-from core import schema
+from core import sava, schema
 from core.catalogo import costo_estimado, ean13_interno, leer_catalogo_demo
 from core.inventario import PREFIJO_SKU, etiqueta
 from core.storage import Store, tablas_vacias
@@ -175,8 +175,25 @@ def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -
     tablas[schema.MOVIMIENTOS] = pd.DataFrame(movs, columns=schema.columnas(schema.MOVIMIENTOS))
     tablas[schema.VENTAS] = pd.DataFrame(ventas, columns=schema.columnas(schema.VENTAS))
     tablas[schema.VENTA_ITEMS] = pd.DataFrame(items, columns=schema.columnas(schema.VENTA_ITEMS))
-    tablas[schema.CONFIG] = pd.DataFrame([{"clave": "demo.activo", "valor": "si"}])
+    tablas[schema.CONFIG] = pd.DataFrame(
+        [{"clave": "demo.activo", "valor": "si"}, {"clave": "demo.fecha", "valor": hoy.isoformat()}]
+    )
     return tablas
+
+
+# Datos del negocio de la demostración: la demo es de SAVA, para mostrarla a posibles clientes.
+CONFIG_DEMO: dict[str, str] = {
+    "negocio.nombre": "Tienda demo · SAVA Basic",
+    "negocio.ciudad": "Buga, Valle del Cauca",
+    "negocio.whatsapp": sava.WHATSAPP,
+    "recibo.mensaje": "¡Gracias por su compra! Recibo de demostración de SAVA Basic.",
+}
+_CLAVES_DEMO = {"demo.activo", "demo.fecha"}
+
+
+def necesita_renovar(cfg: dict[str, str], hoy: date) -> bool:
+    """La demo pública se regenera una vez al día para que «Hoy» siempre tenga ventas."""
+    return cfg.get("demo.activo") == "si" and cfg.get("demo.fecha", "") != hoy.isoformat()
 
 
 def _mov(i: int, t_local: datetime, sku: str, tipo: str, cant: int, costo: int, ref: str, nota: str) -> dict:
@@ -200,8 +217,10 @@ def cargar_demo(store: Store, ahora: datetime | None = None) -> None:
         for nombre, df in nuevas.items():
             if nombre == schema.CONFIG:
                 cfg = tx.tabla(schema.CONFIG)
-                cfg = cfg[cfg["clave"] != "demo.activo"]
-                df = pd.concat([cfg, df], ignore_index=True)
+                actuales = set(cfg["clave"])
+                propias = [{"clave": k, "valor": v} for k, v in CONFIG_DEMO.items() if k not in actuales]
+                cfg = cfg[~cfg["clave"].isin(_CLAVES_DEMO)]
+                df = pd.concat([cfg, df, pd.DataFrame(propias, columns=["clave", "valor"])], ignore_index=True)
             tx.reemplazar(nombre, df)
 
 
@@ -213,4 +232,4 @@ def empezar_en_limpio(store: Store, conservar_productos: bool = True) -> None:
         if not conservar_productos:
             tx.reemplazar(schema.PRODUCTOS, pd.DataFrame(columns=schema.columnas(schema.PRODUCTOS)))
         cfg = tx.tabla(schema.CONFIG)
-        tx.reemplazar(schema.CONFIG, cfg[cfg["clave"] != "demo.activo"])
+        tx.reemplazar(schema.CONFIG, cfg[~cfg["clave"].isin(_CLAVES_DEMO)])

@@ -1,33 +1,65 @@
-# SAVA Basic: identidad de SAVA Software (azul #1E3660 y blanco).
+# SAVA Basic: identidad oficial de SAVA Software (sitio savasoftware.streamlit.app).
+# Azul #2563EB, tinta #0F172A, fondo suave #F6F8FB y tipografía Inter.
 # Es igual para todos los negocios; la marca propia del cliente es SAVA Stock.
 [theme]
 base = "light"
-primaryColor = "#1E3660"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5FB"
-textColor = "#14243F"
-linkColor = "#1E3660"
+primaryColor = "#2563EB"
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#EFF4FF"
+textColor = "#0F172A"
+linkColor = "#1D4ED8"
+borderColor = "#E2E8F0"
+font = "Inter"
+headingFont = "Inter"
+codeFont = "monospace"
 baseRadius = "12px"
 buttonRadius = "12px"
-baseFontSize = 18
-headingFontSizes = ["2.1rem", "1.5rem", "1.25rem"]
+baseFontSize = 17
+headingFontSizes = ["2.1rem", "1.45rem", "1.2rem"]
 headingFontWeights = [800, 700, 700]
 showWidgetBorder = true
 metricValueFontSize = "1.85rem"
 metricValueFontWeight = 700
-dataframeHeaderBackgroundColor = "#1E3660"
+dataframeHeaderBackgroundColor = "#0F172A"
 dataframeHeaderTextColor = "#FFFFFF"
-chartCategoricalColors = ["#1E3660", "#7FB3F5", "#3E6DB5", "#9AA5B8", "#14243F", "#C9D8EE"]
+chartCategoricalColors = ["#2563EB", "#0F172A", "#7FA8FF", "#25D366", "#94A3B8", "#1D4ED8"]
+
+# Inter autoalojada (licencia SIL Open Font License), servida desde static/fonts/.
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-400.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-500.woff2"
+weight = "500"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-600.woff2"
+weight = "600"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/inter-700.woff2"
+weight = "700 900"
+style = "normal"
 
 [theme.sidebar]
-backgroundColor = "#14243F"
-secondaryBackgroundColor = "#1E3660"
-textColor = "#EAF2FF"
-primaryColor = "#7FB3F5"
-linkColor = "#7FB3F5"
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+primaryColor = "#7FA8FF"
+linkColor = "#7FA8FF"
+borderColor = "#1E293B"
 
 [server]
 enableXsrfProtection = true
+enableStaticServing = true
 maxUploadSize = 10
 
 [browser]

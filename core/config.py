@@ -33,7 +33,7 @@ ETIQUETAS: dict[str, str] = {
 }
 
 # Claves internas que el programa escribe (no aparecen en el formulario).
-INTERNAS = {"demo.activo"}
+INTERNAS = {"demo.activo", "demo.fecha"}
 
 
 def leer(store: Store) -> dict[str, str]:

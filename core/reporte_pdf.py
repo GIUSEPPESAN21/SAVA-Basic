@@ -2,15 +2,19 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 from fpdf import FPDF
 
+from core import sava
 from core.analisis import Kpis
 from core.money import format_cop
 
-AZUL = (30, 54, 96)  # azul SAVA #1E3660
-GRIS = (90, 90, 90)
+AZUL = (37, 99, 235)  # azul SAVA #2563EB (sitio oficial)
+TINTA = (15, 23, 42)  # #0F172A
+GRIS = (71, 85, 105)  # #475569
+LOGO = Path(__file__).resolve().parent.parent / "assets" / "logo_oscuro.png"
 
 
 def _t(texto: object) -> str:
@@ -26,9 +30,13 @@ class _PDF(FPDF):
         self.set_auto_page_break(auto=True, margin=15)
 
     def header(self) -> None:
+        if LOGO.exists():
+            # Logo de SAVA arriba a la derecha (1000×373 px → 30×11,2 mm).
+            self.image(str(LOGO), x=self.w - self.r_margin - 30, y=8, w=30)
         self.set_font("Helvetica", "B", 15)
-        self.set_text_color(*AZUL)
-        self.cell(0, 8, _t(self.negocio), new_x="LMARGIN", new_y="NEXT")
+        self.set_text_color(*TINTA)
+        self.cell(self.w - self.l_margin - self.r_margin - 34, 8, _t(self.negocio), new_x="LMARGIN", new_y="NEXT")
+        self.ln(2)
         self.set_draw_color(*AZUL)
         self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
         self.ln(3)
@@ -37,7 +45,8 @@ class _PDF(FPDF):
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
         self.set_text_color(*GRIS)
-        self.cell(0, 5, _t(f"Hecho con SAVA Basic · SAVA Software · página {self.page_no()}"), align="C")
+        self.cell(0, 5, _t(f"Hecho con {sava.PRODUCTO} · {sava.EMPRESA} · {sava.LEMA} · WhatsApp {sava.TELEFONO} · "
+                           f"{sava.WEB.removeprefix('https://')} · página {self.page_no()}"), align="C")
 
 
 def _titulo(pdf: _PDF, texto: str) -> None:
@@ -134,5 +143,6 @@ def generar(
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(*GRIS)
     pdf.multi_cell(0, 4, _t("Este informe es interno. SAVA no emite factura electrónica DIAN; "
-                            "las facturas se emiten con el facturador del negocio."))
+                            "las facturas se emiten con el facturador del negocio. "
+                            f"¿Dudas o fallas? Soporte por WhatsApp {sava.TELEFONO}."))
     return bytes(pdf.output())
