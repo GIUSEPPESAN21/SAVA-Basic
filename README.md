@@ -1,5 +1,7 @@
 # SAVA Basic · Inventario y ventas
 
+**▶ Abrir la demo en línea: [sava-basic.streamlit.app](https://sava-basic.streamlit.app)** · Clave de la demo: la que muestra la pantalla de acceso.
+
 Programa de inventario y ventas **estándar** de **SAVA Software** para cualquier comercio pequeño
 (miscelánea, tienda, papelería, minimercado, droguería, tienda de ropa o accesorios…). Es el mismo
 programa para todos los negocios: cada negocio escribe su nombre y datos en **Ajustes** y carga sus
