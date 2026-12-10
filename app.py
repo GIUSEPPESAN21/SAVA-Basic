@@ -1,37 +1,24 @@
 """SAVA Basic: inventario y ventas para cualquier negocio. Solo enrutado, sesión y acceso."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import streamlit as st
 
 from core import auth, sava
-from views import ajustes, caja, empresa, inicio, inventario, reportes, vender, ventas
+from views import ajustes, caja, empresa, inicio, inventario, portada, reportes, vender, ventas
 from views.contexto import es_demo_publica, estado_guardado, hay_nube, obtener_ctx, secreto
-from views.ui import boton_whatsapp, estilos, imagen_b64, pie_sava, sello_sidebar, soporte_flotante
+from views.ui import boton_whatsapp, estilos, pie_sava, sello_sidebar, soporte_flotante
 
 st.set_page_config(page_title="SAVA Basic · Inventario y ventas · SAVA Software", page_icon="assets/icono.png",
                    layout="wide")
 estilos()
 
+_LOGO_SAVA_BLANCO = Path(__file__).resolve().parent / "assets" / "logo_blanco.png"
+
 
 def _login(nombre: str) -> None:
-    izq, der = st.columns(2, gap="large", vertical_alignment="center")
-    with izq:
-        st.html(
-            "<div class='sb-hero'>"
-            f"<img class='sb-logo' src='{imagen_b64('logo_blanco.png')}' alt='SAVA Software'>"
-            "<h1>SAVA Basic<br><span class='sb-acento'>Tu negocio, bajo control.</span></h1>"
-            "<p>Inventario y ventas listos para usar, para cualquier comercio.</p>"
-            "<ul><li>Venta rápida con lector de código de barras</li>"
-            "<li>Alertas antes de que algo se agote y qué pedir</li>"
-            "<li>Cuadre de caja y reportes en PDF</li>"
-            "<li>Soporte directo por WhatsApp</li></ul>"
-            f"<div class='sb-firma'>{sava.EMPRESA} · {sava.LEMA} · {sava.ZONA}</div>"
-            "</div>"
-        )
-    with der, st.container(border=True, key="sb_login"):
-        st.html("<span class='sb-sello'>SAVA Basic · Acceso seguro</span>")
-        st.subheader(nombre, anchor=False)
-        st.caption("Ingrese la clave del negocio para entrar.")
+    with portada.portada(_LOGO_SAVA_BLANCO, nombre, pie=False):
         configurada = secreto("APP_PASSWORD")
         if not configurada and not hay_nube():
             configurada = "demo"
@@ -39,6 +26,8 @@ def _login(nombre: str) -> None:
         elif es_demo_publica() and configurada:
             st.info(f"**Demo pública de SAVA Basic.** Clave: **{configurada}**  \nPruebe vender, revisar el "
                     "inventario y ver los reportes. Los datos son de ejemplo.", icon=":material/science:")
+        else:
+            st.caption("Ingrese la clave del negocio para entrar.")
         if not configurada:
             st.error("Falta APP_PASSWORD en los secrets de Streamlit. Ver DEPLOY.md.")
             boton_whatsapp("Pedir ayuda a SAVA", sava.enlace_soporte(nombre, "Acceso", "Falta la clave del programa"))
@@ -57,8 +46,6 @@ def _login(nombre: str) -> None:
                     st.rerun()
                 st.session_state["intentos_fallidos"] = fallidos + 1
                 st.error("Clave incorrecta.")
-        st.caption(f"¿Problemas para entrar? Soporte por WhatsApp {sava.TELEFONO}.")
-        boton_whatsapp("Soporte por WhatsApp", sava.enlace_soporte(nombre, "Acceso"))
     pie_sava()
 
 
