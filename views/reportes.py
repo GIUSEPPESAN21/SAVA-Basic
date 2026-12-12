@@ -9,7 +9,7 @@ import streamlit as st
 from core import analisis, reporte_pdf, schema
 from core.timeutil import hora_colombiana, local_date, now_utc
 from views.contexto import Ctx, con_pesos, cop, pedido
-from views.ui import encabezado
+from views.ui import encabezado, vitrina_stock
 
 _AZUL = "#2563EB"
 _CFG = {"displayModeBar": False}
@@ -121,3 +121,5 @@ def render(ctx: Ctx) -> None:
         type="primary",
         icon=":material/picture_as_pdf:",
     )
+    st.write("")
+    vitrina_stock(negocio, "¿Quiere más análisis?")

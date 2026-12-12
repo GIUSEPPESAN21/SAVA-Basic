@@ -18,7 +18,7 @@ from core.inventario import (
 )
 from core.money import DineroInvalidoError, parse_pesos
 from views.contexto import Ctx, con_pesos, cop, ejecutar, inventario, pedido, stock
-from views.ui import encabezado
+from views.ui import encabezado, vitrina_stock
 
 
 def _excel(df: pd.DataFrame, hoja: str) -> bytes:
@@ -66,6 +66,8 @@ def render(ctx: Ctx) -> None:
         _editar(ctx)
     with t[6]:
         _carga(ctx)
+    st.write("")
+    vitrina_stock(ctx.cfg.get("negocio.nombre", ""), "¿Necesita más control de la bodega?")
 
 
 def _existencias(ctx: Ctx) -> None:

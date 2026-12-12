@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.0 · 2026-12-12
+- Marca «Plan SAVA Basic» en la barra lateral.
+- Vender avisa cuando la cuenta pide más de lo que hay y no deja cobrar hasta corregirlo.
+- «Salir» espera a que terminen de subir los cambios a la nube antes de cerrar la sesión.
+- Indicador de guardado con la hora de Colombia («Todo guardado en la nube · 3:49 a. m.»).
+- En Inventario y Reportes, un recuadro plegable muestra lo que suma SAVA Stock (sin precios, contacto por
+  WhatsApp). La página Conozca SAVA incluye las funciones nuevas de Stock en la tabla comparativa.
+
 ## 0.2.0 · 2026-12-08
 - Identidad oficial de SAVA Software (la misma del sitio web): tipografía Inter autoalojada, azul #2563EB,
   tinta #0F172A, logos oficiales en la barra lateral, el acceso, la cabecera de cada pantalla (colibrí), el pie de

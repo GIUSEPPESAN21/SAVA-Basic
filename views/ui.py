@@ -265,3 +265,17 @@ def tarjeta(titulo: str, etiqueta: str, linea: str, items: tuple[str, ...] | lis
     clase = "sb-tarjeta sb-actual" if actual else "sb-tarjeta"
     return (f"<div class='{clase}'><div class='sb-etq'>{escape(etiqueta)}</div><h3>{escape(titulo)}</h3>"
             f"<p>{escape(linea)}</p><ul>{lis}</ul></div>")
+
+
+def vitrina_stock(negocio: str, contexto: str) -> None:
+    """Recuadro discreto con lo que SAVA Stock suma sobre Basic (sin precios: la cotización va por WhatsApp)."""
+    extras = sava.ventajas(0, 1)
+    with st.expander(f":material/workspace_premium: {contexto}: lo que suma SAVA Stock", expanded=False):
+        st.markdown("Su programa es **SAVA Basic**. Cuando el negocio crezca, **SAVA Stock** agrega:")
+        mitad = (len(extras) + 1) // 2
+        c1, c2 = st.columns(2)
+        c1.markdown("\n".join(f"- {x}" for x in extras[:mitad]))
+        c2.markdown("\n".join(f"- {x}" for x in extras[mitad:]))
+        boton_whatsapp("Quiero conocer SAVA Stock", sava.enlace_whatsapp(
+            f"Hola SAVA, uso SAVA Basic en {negocio or 'mi negocio'} y quiero conocer SAVA Stock."))
+
