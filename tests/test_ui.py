@@ -62,3 +62,17 @@ def test_venta_completa_desde_la_interfaz():
     assert not at.exception, at.exception
     assert at.session_state["ultima_venta"]["total"] == 2600
     assert any("Venta V-" in s.value for s in at.success)
+
+
+def test_salir_vuelve_al_acceso():
+    at = AppTest.from_file(APP, default_timeout=90)
+    at.run()
+    at.text_input[0].input("demo")
+    at.button[0].click()
+    at.run()
+    salir = [b for b in at.button if b.label == "Salir"]
+    assert salir
+    salir[0].click()
+    at.run()
+    assert not at.exception
+    assert any(t.label == "Clave" for t in at.text_input)

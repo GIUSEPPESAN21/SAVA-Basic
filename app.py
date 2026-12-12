@@ -7,7 +7,7 @@ import streamlit as st
 
 from core import auth, sava
 from views import ajustes, caja, empresa, inicio, inventario, portada, reportes, vender, ventas
-from views.contexto import es_demo_publica, estado_guardado, hay_nube, obtener_ctx, secreto
+from views.contexto import es_demo_publica, estado_guardado, hay_nube, obtener_ctx, salir, secreto
 from views.ui import boton_whatsapp, estilos, pie_sava, sello_sidebar, soporte_flotante
 
 st.set_page_config(page_title="SAVA Basic · Inventario y ventas · SAVA Software", page_icon="assets/icono.png",
@@ -60,6 +60,7 @@ def main() -> None:
     with st.sidebar:
         ciudad = ctx.cfg.get("negocio.ciudad", "")
         st.markdown(f"**{nombre}**  \n" + (f":gray[{ciudad}]" if ciudad else ""))
+        st.badge("Plan SAVA Basic", icon=":material/verified:", color="blue")
         if ctx.es_demo:
             st.warning("Datos de demostración", icon=":material/science:")
         if not ctx.en_la_nube:
@@ -87,8 +88,7 @@ def main() -> None:
         st.divider()
         sello_sidebar(nombre)
         if st.button("Salir", icon=":material/logout:", width="stretch"):
-            st.session_state.clear()
-            st.rerun()
+            salir(ctx)
     try:
         nav.run()
     except Exception as exc:  # noqa: BLE001 - cualquier falla inesperada: mensaje amable y soporte directo
