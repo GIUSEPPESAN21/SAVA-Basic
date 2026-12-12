@@ -65,3 +65,13 @@ def test_demo_lleva_datos_de_sava_y_se_renueva():
     assert (s.tabla(schema.CONFIG)["clave"] == "demo.fecha").sum() == 1
     demo.empezar_en_limpio(s)
     assert "demo.fecha" not in set(s.tabla(schema.CONFIG)["clave"])
+
+
+def test_ventajas_de_stock_sobre_basic():
+    extra = sava.ventajas(0, 1)
+    assert "Centro de inventario: días que alcanza cada producto y fecha en que se agota" in extra
+    assert "Resumen del negocio con IA" in extra
+    assert "Vender, inventario, cuadre de caja e historial" not in extra  # Basic ya lo tiene
+    assert "Usuarios por rol con clave propia y trazabilidad" not in extra  # es de Licencia
+    assert "Usuarios por rol con clave propia y trazabilidad" in sava.ventajas(1, 2)
+    assert not any("$" in x for x in extra)

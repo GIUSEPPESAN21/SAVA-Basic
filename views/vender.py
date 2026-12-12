@@ -15,7 +15,15 @@ from core import analisis, schema
 from core.inventario import buscar
 from core.money import DineroInvalidoError, parse_pesos
 from core.timeutil import local_date, now_utc
-from core.ventas import ItemCarrito, VentaError, cotizar, enlace_whatsapp, recibo_texto, registrar_venta
+from core.ventas import (
+    ItemCarrito,
+    VentaError,
+    cotizar,
+    enlace_whatsapp,
+    faltantes,
+    recibo_texto,
+    registrar_venta,
+)
 from views.contexto import Ctx, cop, ejecutar, productos_activos, stock
 from views.ui import encabezado
 
@@ -190,6 +198,12 @@ def _cuenta(ctx: Ctx, activos) -> None:
         b3.button("", icon=":material/delete:", key=f"del_{k}", on_click=_quitar, args=(k,), help="Quitar")
 
     subtotal = sum(linea.total_linea for linea in lineas)
+    sin_stock = faltantes(lineas, stock(ctx))
+    for nombre, pide, hay in sin_stock.values():
+        st.warning(
+            f"Solo hay {hay} de «{nombre}» y la cuenta pide {pide}. Baje la cantidad para poder cobrar.",
+            icon=":material/inventory:",
+        )
     st.divider()
     with st.expander("Descuento"):
         st.text_input("Descuento en pesos", value="0", key="descuento")
@@ -225,7 +239,7 @@ def _cuenta(ctx: Ctx, activos) -> None:
             st.warning(f"Faltan {cop(total - recibido)}.")
 
     if st.button("Cobrar " + cop(total), type="primary", width="stretch", icon=":material/payments:",
-                 disabled=medio is None):
+                 disabled=medio is None or bool(sin_stock)):
         venta = ejecutar(
             lambda: registrar_venta(ctx.store, [ItemCarrito(**it) for it in carro], medio, descuento=descuento,
                                     recibido=recibido)
