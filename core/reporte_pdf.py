@@ -45,7 +45,7 @@ class _PDF(FPDF):
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
         self.set_text_color(*GRIS)
-        self.cell(0, 5, _t(f"Hecho con {sava.PRODUCTO} · {sava.EMPRESA} · {sava.LEMA} · WhatsApp {sava.TELEFONO} · "
+        self.cell(0, 5, _t(f"{sava.EMPRESA} · {sava.LEMA} · WhatsApp {sava.TELEFONO} · "
                            f"{sava.WEB.removeprefix('https://')} · página {self.page_no()}"), align="C")
 
 

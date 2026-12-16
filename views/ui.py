@@ -15,6 +15,7 @@ from pathlib import Path
 import streamlit as st
 
 from core import sava
+from views import marca
 
 AZUL = "#2563EB"
 AZUL_OSCURO = "#1D4ED8"
@@ -209,7 +210,7 @@ def imagen_b64(nombre: str) -> str:
 
 
 def estilos() -> None:
-    st.html(CSS)
+    st.html(CSS + marca.CSS)
 
 
 def encabezado(titulo: str, subtitulo: str = "", etiqueta: str = "") -> None:
@@ -235,29 +236,14 @@ def soporte_flotante(negocio: str, pantalla: str = "") -> None:
 
 
 def pie_sava() -> None:
-    """Pie de página con el logo y los datos de SAVA, al final de cada pantalla."""
-    redes = "".join(
-        f"<a href='{escape(url)}' target='_blank' rel='noopener noreferrer'>{escape(nombre)}</a>"
-        for nombre, url in sava.REDES
-    )
-    st.html(
-        "<div class='sb-pie'>"
-        f"<div class='sb-marca'><img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software'>"
-        f"<div><b>{sava.PRODUCTO}</b> · desarrollado por <b>{sava.EMPRESA}</b><br>"
-        f"{sava.LEMA} · {sava.ZONA} · Soporte {sava.TELEFONO}</div></div>"
-        f"<div class='sb-redes'>{redes}</div>"
-        "</div>"
-    )
+    """Pie de página de SAVA al final de cada pantalla: logo, nombre, lema, enlace, WhatsApp e Instagram."""
+    st.html(marca.bloque_html(imagen_b64("logo_blanco.png")))
 
 
 def sello_sidebar(negocio: str) -> None:
-    """Bloque de SAVA al final de la barra lateral: soporte y contacto."""
-    boton_whatsapp("Soporte por WhatsApp", sava.enlace_soporte(negocio))
-    st.caption(
-        f"**{sava.PRODUCTO}** · por **{sava.EMPRESA}**  \n{sava.LEMA} · {sava.ZONA}  \n"
-        f"[{sava.TELEFONO}](https://wa.me/{sava.WHATSAPP}) · "
-        f"[@{sava.INSTAGRAM_USUARIO}]({sava.INSTAGRAM})"
-    )
+    """Bloque de SAVA al final de la barra lateral: logo, lema, enlace, WhatsApp e Instagram."""
+    st.html(marca.bloque_html(imagen_b64("logo_blanco.png"), lateral=True,
+                              mensaje_wa=sava.mensaje_soporte(negocio)))
 
 
 def tarjeta(titulo: str, etiqueta: str, linea: str, items: tuple[str, ...] | list[str], actual: bool = False) -> str:
