@@ -1,0 +1,35 @@
+categoria,nombre,presentacion,unidades_paquete,precio_ejemplo,precio_paquete_ejemplo,stock_minimo
+Lociones de la casa,Loción Ámbar y Vainilla,Frasco 88 ml,1,95000,0,5
+Lociones de la casa,Loción Ámbar y Vainilla,Frasco 44 ml,1,55000,0,6
+Lociones de la casa,Loción Jazmín y Almizcle,Frasco 88 ml,1,95000,0,5
+Lociones de la casa,Loción Jazmín y Almizcle,Frasco 44 ml,1,55000,0,6
+Lociones de la casa,Loción Cítrica Fresca,Frasco 88 ml,1,89000,0,4
+Lociones de la casa,Loción Cítrica Fresca,Frasco 44 ml,1,49000,0,6
+Lociones de la casa,Loción Madera y Oud,Frasco 88 ml,1,105000,0,4
+Lociones de la casa,Loción Madera y Oud,Frasco 44 ml,1,59000,0,5
+Perfumes mujer,Rosa Imperial,Eau de parfum 100 ml,1,235000,0,3
+Perfumes mujer,Flor de Naranjo,Eau de parfum 100 ml,1,215000,0,3
+Perfumes mujer,Noche de Peonía,Eau de parfum 50 ml,1,165000,0,3
+Perfumes mujer,Brisa de Camelia,Eau de toilette 100 ml,1,185000,0,3
+Perfumes mujer,Dulce Praliné,Eau de parfum 100 ml,1,249000,0,2
+Perfumes hombre,Cuero y Tabaco,Eau de parfum 100 ml,1,259000,0,3
+Perfumes hombre,Cedro Azul,Eau de toilette 100 ml,1,199000,0,3
+Perfumes hombre,Vetiver Noir,Eau de parfum 100 ml,1,239000,0,3
+Perfumes hombre,Mar Abierto,Eau de toilette 100 ml,1,179000,0,3
+Perfumes hombre,Ámbar Nocturno,Eau de parfum 50 ml,1,159000,0,2
+Unisex,Oud Dorado,Eau de parfum 100 ml,1,329000,0,2
+Unisex,Sándalo Blanco,Eau de parfum 100 ml,1,289000,0,2
+Unisex,Té Verde y Menta,Eau de toilette 100 ml,1,169000,0,3
+Unisex,Incienso Suave,Eau de parfum 50 ml,1,189000,0,2
+Cuerpo y hogar,Crema corporal Vainilla,Pote 250 ml,1,48000,0,4
+Cuerpo y hogar,Crema corporal Jazmín,Pote 250 ml,1,48000,0,4
+Cuerpo y hogar,Splash corporal Frutos Rojos,Frasco 250 ml,1,42000,0,4
+Cuerpo y hogar,Vela aromática Sándalo,Vaso 180 g,1,58000,0,3
+Cuerpo y hogar,Aromatizante de ambiente,Spray 120 ml,1,36000,0,4
+Estuches y regalos,Estuche Mini x4 lociones,Caja 4 x 11 ml,1,79000,0,3
+Estuches y regalos,Set Regalo Mujer,Perfume 50 ml + crema,1,229000,0,2
+Estuches y regalos,Set Regalo Hombre,Perfume 50 ml + loción,1,219000,0,2
+Estuches y regalos,Bolsa de regalo con tarjeta,Unidad,1,6000,0,10
+Accesorios,Atomizador de viaje recargable,Unidad 10 ml,1,18000,0,8
+Accesorios,Frasco vacío de vidrio 88 ml,Unidad,6,4500,24000,12
+Accesorios,Frasco vacío de vidrio 44 ml,Unidad,6,3200,17000,12

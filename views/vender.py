@@ -143,7 +143,7 @@ def _pantalla(ctx: Ctx) -> None:
         st.text_input(
             "Buscar o escanear",
             key="buscar_producto",
-            placeholder="Escanee el código o escriba parte del nombre: loción 88, oud, rosa…",
+            placeholder="Escanee el código o escriba parte del nombre: arroz 500, cuaderno…",
             on_change=_on_buscar,
             args=(activos,),
             icon=":material/barcode_scanner:",

@@ -42,6 +42,12 @@ def es_demo_publica() -> bool:
     return _secreto("DEMO_PUBLICA").strip().lower() in ("si", "sí", "true", "1")
 
 
+def perfil_negocio() -> str:
+    """`PERFIL_NEGOCIO = "perfumeria"` en los secrets: demo de perfumería y pantalla «Rendimiento del termo».
+    Sin el secreto, el programa es la plantilla general de Basic."""
+    return demo.perfil_de(_secreto("PERFIL_NEGOCIO")).nombre
+
+
 def hay_nube() -> bool:
     return bool(_secreto("GITHUB_TOKEN") and _secreto("GITHUB_REPO"))
 
@@ -56,7 +62,7 @@ def _store(repo: str, rama: str, ruta: str) -> Store:
         return s
     # Sin secrets: modo demo en memoria (nada se guarda al reiniciar).
     s = Store(MemoryBackend())
-    demo.cargar_demo(s)
+    demo.cargar_demo(s, perfil=perfil_negocio())
     return s
 
 
@@ -87,7 +93,7 @@ def _mantener_demo(store: Store, cfg: dict[str, str]) -> dict[str, str]:
         if store.tabla(schema.PRODUCTOS).empty or demo.necesita_renovar(cfg, hoy):
             try:
                 with st.spinner("Preparando la demostración de hoy…"):
-                    demo.cargar_demo(store)
+                    demo.cargar_demo(store, perfil=perfil_negocio())
             except (ConflictoError, BaseNoDisponibleError):
                 return cfg
         return cfg_mod.leer(store)

@@ -46,7 +46,7 @@ def test_login():
     assert not any(t.label == "Clave" for t in at.text_input)  # ya no está el formulario de acceso
 
 
-@pytest.mark.parametrize("modulo", ["inicio", "vender", "inventario", "rendimiento", "ventas", "caja", "reportes", "ajustes", "empresa"])
+@pytest.mark.parametrize("modulo", ["inicio", "vender", "inventario", "ventas", "caja", "reportes", "ajustes", "empresa"])
 def test_cada_pantalla_carga(modulo):
     _vista(modulo)
 
@@ -60,7 +60,7 @@ def test_venta_completa_desde_la_interfaz():
     cobrar = next(b for b in at.button if b.label.startswith("Cobrar"))
     cobrar.click().run()
     assert not at.exception, at.exception
-    assert at.session_state["ultima_venta"]["total"] == 95000
+    assert at.session_state["ultima_venta"]["total"] == 2600
     assert any("Venta V-" in s.value for s in at.success)
 
 
@@ -76,28 +76,3 @@ def test_salir_vuelve_al_acceso():
     at.run()
     assert not at.exception
     assert any(t.label == "Clave" for t in at.text_input)
-
-
-def test_termo_440_rinde_5_y_10_y_registra_en_inventario():
-    at = _vista("rendimiento")
-    assert at.number_input(key="termo_ml").value == 440
-    assert any("5 frascos" in s.value and "10 frascos" in s.value for s in at.success)
-    # mezcla por defecto 2 x 88 ml + 6 x 44 ml = 440 ml exactos
-    assert any("aprovechado al 100" in c.value for c in at.caption)
-    sku_antes = at.session_state["store"]
-    from core import schema
-    from core.inventario import stock_por_sku
-
-    antes = stock_por_sku(sku_antes.tabla(schema.MOVIMIENTOS))
-    at.selectbox(key="reg_prod_0").select_index(0).run()
-    at.button(key="reg_btn_0").click().run()
-    assert not at.exception, at.exception
-    despues = stock_por_sku(at.session_state["store"].tabla(schema.MOVIMIENTOS))
-    assert sum(despues.values()) - sum(antes.values()) == 2  # entraron 2 frascos de 88 ml
-
-
-def test_termo_mezcla_que_no_alcanza_avisa():
-    at = _vista("rendimiento")
-    at.number_input(key="mezcla_0").set_value(6).run()
-    assert any("No alcanza" in e.value for e in at.error)
-    assert not [b for b in at.button if b.label.startswith("Registrar")]

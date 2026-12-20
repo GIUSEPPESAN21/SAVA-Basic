@@ -5,7 +5,7 @@ import streamlit as st
 
 from core import config, demo, sava
 from core.timeutil import BOGOTA, now_utc
-from views.contexto import Ctx, ejecutar
+from views.contexto import Ctx, ejecutar, perfil_negocio
 from views.ui import boton_whatsapp, encabezado, imagen_b64
 
 
@@ -64,7 +64,7 @@ def render(ctx: Ctx) -> None:
                     "simuladas.")
         ok_demo = st.checkbox("Entiendo que se reemplaza toda la base", key="ok_demo")
         if st.button("Cargar datos de demostración", disabled=not ok_demo):
-            if ejecutar(lambda: demo.cargar_demo(ctx.store) or True, "Demostración cargada"):
+            if ejecutar(lambda: demo.cargar_demo(ctx.store, perfil=perfil_negocio()) or True, "Demostración cargada"):
                 st.rerun()
         if not ctx.demo_publica:
             _empezar_en_limpio(ctx)

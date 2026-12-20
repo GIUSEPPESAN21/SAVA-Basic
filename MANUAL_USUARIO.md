@@ -9,7 +9,7 @@
 4. Si cargaron la demostración, vaya a **Ajustes → Opciones de demostración → Empezar con datos reales**.
 
 ## Vender
-1. Escanee el código de barras (se agrega 1 unidad sola) o escriba parte del nombre: «loción 88», «oud».
+1. Escanee el código de barras (se agrega 1 unidad sola) o escriba parte del nombre: «arroz 500», «cuaderno».
 2. Toque **Agregar**. Si el producto también se vende por paquete, verá **+1** (unidad) y **×12** (paquete).
 3. Ajuste cantidades en la cuenta, ponga el descuento si aplica y elija el medio de pago.
 4. En efectivo, toque o escriba lo que le entregaron: el programa calcula el cambio.

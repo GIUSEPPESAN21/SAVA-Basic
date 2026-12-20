@@ -6,10 +6,10 @@ from pathlib import Path
 
 import streamlit as st
 
-from core import auth, sava
+from core import auth, demo, sava
 from core.timeutil import hora_colombiana, now_utc
 from views import ajustes, caja, empresa, inicio, inventario, portada, rendimiento, reportes, vender, ventas
-from views.contexto import es_demo_publica, estado_guardado, hay_nube, obtener_ctx, salir, secreto
+from views.contexto import es_demo_publica, estado_guardado, hay_nube, obtener_ctx, perfil_negocio, salir, secreto
 from views.ui import boton_whatsapp, estilos, pie_sava, sello_sidebar, soporte_flotante
 
 st.set_page_config(page_title="SAVA Basic · Inventario y ventas · SAVA Software", page_icon="assets/icono.png",
@@ -94,8 +94,6 @@ def main() -> None:
             st.Page(lambda: vender.render(ctx), title="Vender", icon=":material/point_of_sale:", url_path="vender"),
             st.Page(lambda: inventario.render(ctx), title="Inventario", icon=":material/inventory_2:",
                     url_path="inventario"),
-            st.Page(lambda: rendimiento.render(ctx), title="Rendimiento del termo", icon=":material/water_drop:",
-                    url_path="termo"),
             st.Page(lambda: ventas.render(ctx), title="Ventas", icon=":material/receipt_long:", url_path="ventas"),
             st.Page(lambda: caja.render(ctx), title="Cuadre de caja", icon=":material/payments:", url_path="caja"),
             st.Page(lambda: reportes.render(ctx), title="Reportes", icon=":material/insights:", url_path="reportes"),
@@ -106,6 +104,9 @@ def main() -> None:
                     url_path="sava"),
         ],
     }
+    if perfil_negocio() == demo.PERFIL_PERFUMERIA:
+        paginas["Negocio"].insert(3, st.Page(lambda: rendimiento.render(ctx), title="Rendimiento del termo",
+                                             icon=":material/water_drop:", url_path="termo"))
     nav = st.navigation(paginas)
     with st.sidebar:
         st.divider()

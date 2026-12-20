@@ -1,11 +1,13 @@
 # Cambios
 
-## Rama `demo/perfumes-demo` · 2026-12-20 (no va a `main`)
-- Demo «Perfumes Demo» para mostrar a una perfumería: paleta ciruela y dorado, catálogo ficticio de perfumería
-  (lociones de la casa en 88 y 44 ml, perfumes, cuerpo y hogar, estuches) y ventas simuladas propias del negocio.
-- Pantalla «Rendimiento del termo»: un termo de 440 ml rinde 5 frascos de 88 ml o 10 de 44 ml. Calcula costo por
-  frasco (esencia + envase), utilidad, merma, mezcla de tamaños y pasa los frascos al inventario como entrada.
-- La plantilla oficial de Basic (azul SAVA, igual para todos) sigue intacta en `main`.
+## 0.4.0 · 2026-12-20
+- Demo «Perfumes Demo» para perfumerías. Se activa con `PERFIL_NEGOCIO = "perfumeria"` en los secrets: catálogo
+  ficticio de perfumería (lociones de la casa en 88 y 44 ml, perfumes, cuerpo y hogar, estuches) y ventas
+  simuladas propias del negocio. Sin ese secreto el programa y su demo siguen siendo los generales.
+- Pantalla «Rendimiento del termo» (solo con el perfil de perfumería): un termo de 440 ml rinde 5 frascos de
+  88 ml o 10 de 44 ml. Calcula costo por frasco (esencia + envase), utilidad, merma, mezcla de tamaños y pasa los
+  frascos al inventario como entrada.
+- Paleta ciruela y dorado para toda la app, la portada y el PDF (antes azul SAVA).
 
 ## 0.3.0 · 2026-12-12
 - Marca «Plan SAVA Basic» en la barra lateral.
