@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.5.0 · 2026-12-20
+- Varios negocios en una misma app: `?n=<enlace>` abre el negocio y cada uno guarda su base en
+  `negocios/<enlace>.xlsx` del repositorio de datos, con su propia clave (cifrada con PBKDF2). Un negocio solo
+  escribe en su propio archivo, así que el token de Basic sirve para todos sin tocar `SAVA_BASIC_DB.xlsx`.
+- «Perfumes Demo» existe siempre en `?n=perfumes-demo` (entra con la clave compartida `APP_PASSWORD`).
+- Pantalla «Negocios» (solo SAVA, con `MASTER_PASSWORD`): crea negocios, entrega enlace y clave una sola vez,
+  cambia claves y avisa al pasar de 3 negocios por repositorio. Sin `?n=` la app funciona exactamente como antes.
+
 ## 0.4.0 · 2026-12-20
 - Demo «Perfumes Demo» para perfumerías. Se activa con `PERFIL_NEGOCIO = "perfumeria"` en los secrets: catálogo
   ficticio de perfumería (lociones de la casa en 88 y 44 ml, perfumes, cuerpo y hogar, estuches) y ventas

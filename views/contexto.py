@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 import streamlit as st
 
+from core import auth, demo, sava, schema, tenants
 from core import config as cfg_mod
-from core import demo, sava, schema
 from core.inventario import pedido_sugerido, stock_por_sku, tabla_inventario
 from core.money import format_cop
 from core.storage import BaseNoDisponibleError, ConflictoError, GitHubBackend, MemoryBackend, Store
@@ -20,6 +20,8 @@ class Ctx:
     cfg: dict[str, str]
     en_la_nube: bool
     demo_publica: bool = False
+    perfil: str = demo.PERFIL_GENERAL
+    negocio: tenants.Negocio | None = None  # None = el negocio principal de la app (sin `?n=`)
 
     @property
     def es_demo(self) -> bool:
@@ -52,38 +54,80 @@ def hay_nube() -> bool:
     return bool(_secreto("GITHUB_TOKEN") and _secreto("GITHUB_REPO"))
 
 
-@st.cache_resource(show_spinner="Abriendo la base de datos…")
-def _store(repo: str, rama: str, ruta: str) -> Store:
+def _backend_de(repo: str, rama: str, ruta: str):
+    """Backend de bytes: GitHub si hay nube, memoria si no (la misma pieza guarda libros y registro)."""
     if repo:
-        backend = GitHubBackend(repo, _secreto("GITHUB_TOKEN"), path=ruta, branch=rama)
+        return GitHubBackend(repo, _secreto("GITHUB_TOKEN"), path=ruta, branch=rama)
+    return MemoryBackend()
+
+
+@st.cache_resource(show_spinner="Abriendo la base de datos…")
+def _store(repo: str, rama: str, ruta: str, perfil: str) -> Store:
+    if repo:
         # Las ventas se confirman al instante y la nube se actualiza en segundo plano.
-        s = Store(backend, guardar_en_segundo_plano=True)
+        s = Store(_backend_de(repo, rama, ruta), guardar_en_segundo_plano=True)
         s.cargar()
         return s
     # Sin secrets: modo demo en memoria (nada se guarda al reiniciar).
     s = Store(MemoryBackend())
-    demo.cargar_demo(s, perfil=perfil_negocio())
+    demo.cargar_demo(s, perfil=perfil)
     return s
 
 
-def obtener_ctx() -> Ctx:
+@st.cache_resource(show_spinner=False)
+def _directorio(repo: str, rama: str) -> tenants.Directorio:
+    return tenants.Directorio(_backend_de(repo, rama, tenants.RUTA_REGISTRO))
+
+
+def directorio() -> tenants.Directorio:
     nube = hay_nube()
-    store = _store(
-        _secreto("GITHUB_REPO") if nube else "",
-        _secreto("GITHUB_BRANCH", "main"),
-        _secreto("GITHUB_DB_PATH", "SAVA_BASIC_DB.xlsx"),
-    )
-    publica = es_demo_publica()
+    return _directorio(_secreto("GITHUB_REPO") if nube else "", _secreto("GITHUB_BRANCH", "main"))
+
+
+def slug_solicitado() -> str:
+    """Valor de `?n=` en la dirección (vacío = el negocio principal de la app)."""
+    pedido = str(st.query_params.get("n", "")).strip().lower()
+    if pedido:  # Streamlit borra los parámetros al cambiar de página: el negocio se recuerda en la sesión
+        st.session_state["_negocio_slug"] = pedido
+    return st.session_state.get("_negocio_slug", "")
+
+
+def store_de(negocio: tenants.Negocio | None) -> Store:
+    """Base de un negocio: `negocios/<slug>.xlsx`, o el archivo principal de la app si no hay `?n=`."""
+    nube = hay_nube()
+    ruta = negocio.ruta if negocio else _secreto("GITHUB_DB_PATH", "SAVA_BASIC_DB.xlsx")
+    perfil = negocio.perfil if negocio else perfil_negocio()
+    return _store(_secreto("GITHUB_REPO") if nube else "", _secreto("GITHUB_BRANCH", "main"), ruta, perfil)
+
+
+def clave_configurada(negocio: tenants.Negocio | None) -> str:
+    """Clave (o hash) con la que se entra: la propia del negocio o la compartida APP_PASSWORD."""
+    if negocio and negocio.clave_hash:
+        return negocio.clave_hash
+    clave = _secreto("APP_PASSWORD")
+    return clave or ("" if hay_nube() else "demo")
+
+
+def clave_correcta(ingresada: str, configurada: str) -> bool:
+    if configurada.startswith("pbkdf2$"):
+        return tenants.verificar(ingresada, configurada)
+    return auth.clave_valida(ingresada, configurada)
+
+
+def obtener_ctx(negocio: tenants.Negocio | None = None) -> Ctx:
+    publica = negocio.es_demo if negocio else es_demo_publica()
+    perfil = negocio.perfil if negocio else perfil_negocio()
+    store = store_de(negocio)
     cfg = cfg_mod.leer(store)
     if publica:
-        cfg = _mantener_demo(store, cfg)
-    return Ctx(store=store, cfg=cfg, en_la_nube=nube, demo_publica=publica)
+        cfg = _mantener_demo(store, cfg, perfil)
+    return Ctx(store=store, cfg=cfg, en_la_nube=hay_nube(), demo_publica=publica, perfil=perfil, negocio=negocio)
 
 
 _LOCK_DEMO = threading.Lock()
 
 
-def _mantener_demo(store: Store, cfg: dict[str, str]) -> dict[str, str]:
+def _mantener_demo(store: Store, cfg: dict[str, str], perfil: str) -> dict[str, str]:
     """Demo pública: si la base está vacía o la demo es de otro día, se regenera (una sola vez)."""
     hoy = local_date(now_utc())
     if not (store.tabla(schema.PRODUCTOS).empty or demo.necesita_renovar(cfg, hoy)):
@@ -93,7 +137,7 @@ def _mantener_demo(store: Store, cfg: dict[str, str]) -> dict[str, str]:
         if store.tabla(schema.PRODUCTOS).empty or demo.necesita_renovar(cfg, hoy):
             try:
                 with st.spinner("Preparando la demostración de hoy…"):
-                    demo.cargar_demo(store, perfil=perfil_negocio())
+                    demo.cargar_demo(store, perfil=perfil)
             except (ConflictoError, BaseNoDisponibleError):
                 return cfg
         return cfg_mod.leer(store)
@@ -192,5 +236,8 @@ def salir(ctx: Ctx) -> None:
             st.warning("Todavía hay cambios subiendo a la nube. Espere un momento y toque «Salir» otra vez. "
                        "Los cambios no se pierden: el programa los sigue subiendo solo.", icon=":material/cloud_upload:")
             return
+    slug = st.session_state.get("_negocio_slug", "")
     st.session_state.clear()
+    if slug:
+        st.session_state["_negocio_slug"] = slug  # volver a la pantalla de acceso del mismo negocio
     st.rerun()

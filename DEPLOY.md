@@ -50,22 +50,21 @@ Con `DEMO_PUBLICA = "si"`: la pantalla de acceso muestra la clave, Ajustes y el 
 demostración se regenera sola una vez al día (así «Hoy» siempre tiene ventas). **Nunca** poner `DEMO_PUBLICA` en la
 app de un cliente.
 
-## 3c. Demo «Perfumes Demo»
+## 3c. Varios negocios en una app (demos y clientes)
 
-Es la misma app (`main`, `app.py`) con el perfil de perfumería activado por secretos. En Streamlit Community
-Cloud: Repository `GIUSEPPESAN21/SAVA-Basic`, Branch `main`, Main file `app.py`, App URL `perfumes-demo`. Secrets:
+Una sola app de Streamlit atiende a varios negocios. Cada uno se abre con `?n=<enlace>`
+(`https://<la-app>.streamlit.app/?n=perfumes-demo`), guarda su base en `negocios/<enlace>.xlsx` del repositorio de
+datos y entra con su propia clave. El registro vive en `negocios/_registro.json` (claves con hash, nunca en texto).
+Sin `?n=` la app es el negocio principal de siempre (`SAVA_BASIC_DB.xlsx`, clave `APP_PASSWORD`).
 
-```toml
-APP_PASSWORD = "<clave de la demo>"
-DEMO_PUBLICA = "si"
-PERFIL_NEGOCIO = "perfumeria"
-```
-
-`PERFIL_NEGOCIO` activa el catálogo de perfumería y la pantalla «Rendimiento del termo»; sin él, la app es la
-plantilla general. Sin `GITHUB_TOKEN` corre en memoria (los cambios se pierden al reiniciar y la demo se
-regenera sola). Para que guarde: repositorio privado propio (`GIUSEPPESAN21/Basic-PerfumesDemo-Database`), token
-fine-grained solo a ese repositorio y `GITHUB_TOKEN` + `GITHUB_REPO` en los secrets. **No** reutilizar
-`SAVA-Basic-Database`: la demo general de SAVA escribe ahí y se pisarían.
+- **Mismo token, bases separadas:** `GITHUB_TOKEN` y `GITHUB_REPO` son los de siempre; cada negocio solo escribe en
+  su archivo. Máximo recomendado: 3 negocios por repositorio de datos (la pantalla avisa).
+- **Perfumes Demo:** ya existe en `?n=perfumes-demo`, entra con `APP_PASSWORD` y se regenera cada día.
+- **Negocios de clientes:** agregue `MASTER_PASSWORD = "<clave maestra>"` a los secrets y entre a la app con
+  `?admin=1`; en el menú aparece «Negocios». Allí se crea el negocio (nombre, tipo, clave opcional), y el programa
+  muestra el enlace y la clave una sola vez.
+- **Un negocio por app (alternativa):** `PERFIL_NEGOCIO = "perfumeria"` en los secrets de una app aparte activa el
+  catálogo de perfumería y la pantalla del termo sin usar `?n=`.
 
 ## 4. Entrega a un negocio
 

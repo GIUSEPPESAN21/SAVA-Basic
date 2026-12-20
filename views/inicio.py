@@ -8,7 +8,7 @@ import streamlit as st
 from core import analisis, caja, demo, schema
 from core.inventario import etiqueta
 from core.timeutil import hora_colombiana, local_date, now_utc
-from views.contexto import Ctx, con_pesos, cop, ejecutar, inventario, pedido, perfil_negocio
+from views.contexto import Ctx, con_pesos, cop, ejecutar, inventario, pedido
 from views.ui import encabezado
 
 
@@ -23,7 +23,7 @@ def render(ctx: Ctx) -> None:
         st.info("Todavía no hay productos. Para empezar: vaya a **Inventario → Nuevo producto** o súbalos todos de una "
                 "vez en **Inventario → Carga masiva**. Si solo quiere conocer el programa, cargue la demostración.")
         if st.button("Cargar datos de demostración", type="primary"):
-            if ejecutar(lambda: demo.cargar_demo(ctx.store, perfil=perfil_negocio()) or True, "Demostración cargada"):
+            if ejecutar(lambda: demo.cargar_demo(ctx.store, perfil=ctx.perfil) or True, "Demostración cargada"):
                 st.rerun()
         return
 
