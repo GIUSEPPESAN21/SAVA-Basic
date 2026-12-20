@@ -326,9 +326,9 @@ def test_auth():
 # ----------------------------------------------------------------- catálogo
 def test_catalogo_demo_y_ean():
     cat = catalogo.leer_catalogo_demo()
-    assert len(cat) >= 40 and set(cat["categoria"]) <= set(schema.CATEGORIAS)
+    assert len(cat) >= 30 and set(cat["categoria"]) <= set(schema.CATEGORIAS)
     assert not cat.duplicated(["nombre", "presentacion"]).any()
-    assert "Botella 1,5 L" in set(cat["presentacion"])
+    assert "Frasco 88 ml" in set(cat["presentacion"])
     assert catalogo.ean13_interno(1) == "2000000000015"
     assert catalogo.costo_estimado(52000, 25) == 39000
 
@@ -384,7 +384,7 @@ def test_demo_consistente():
     movs = s.tabla(schema.MOVIMIENTOS)
     assert min(stock_por_sku(movs).values()) >= 0
     ventas, items = s.tabla(schema.VENTAS), s.tabla(schema.VENTA_ITEMS)
-    assert len(ventas) > 500
+    assert len(ventas) > 200
     assert (items.groupby("venta_id")["total_linea"].sum() == ventas.set_index("id")["subtotal"]).all()
     assert (ventas["total"] == ventas["subtotal"] - ventas["descuento"]).all()
     assert ventas["fecha_utc"].max() <= ahora.isoformat()

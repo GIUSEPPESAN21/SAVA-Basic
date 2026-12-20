@@ -50,6 +50,22 @@ Con `DEMO_PUBLICA = "si"`: la pantalla de acceso muestra la clave, Ajustes y el 
 demostración se regenera sola una vez al día (así «Hoy» siempre tiene ventas). **Nunca** poner `DEMO_PUBLICA` en la
 app de un cliente.
 
+## 3c. Demo «Perfumes Demo» (rama aparte)
+
+Vive en la rama `demo/perfumes-demo`, no en `main`, para no cambiar la plantilla de los demás negocios.
+En Streamlit Community Cloud: Repository `GIUSEPPESAN21/SAVA-Basic`, **Branch `demo/perfumes-demo`**, Main file
+`app.py`, App URL `perfumes-demo`. Secrets mínimos:
+
+```toml
+APP_PASSWORD = "<clave de la demo>"
+DEMO_PUBLICA = "si"
+```
+
+Sin `GITHUB_TOKEN` la app corre en memoria (los cambios se pierden al reiniciar y la demo se regenera sola).
+Para que guarde: repositorio privado propio (`GIUSEPPESAN21/Basic-PerfumesDemo-Database`), token fine-grained solo
+a ese repositorio y `GITHUB_TOKEN` + `GITHUB_REPO` en los secrets. **No** reutilizar `SAVA-Basic-Database`: la demo
+azul de SAVA escribe ahí y se pisarían.
+
 ## 4. Entrega a un negocio
 
 1. Ajustes → *Empezar con datos reales* (borra ventas y movimientos del demo).

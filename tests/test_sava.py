@@ -53,7 +53,7 @@ def test_demo_lleva_datos_de_sava_y_se_renueva():
     s = Store(MemoryBackend())
     demo.cargar_demo(s, ahora=ahora)
     cfg = config.leer(s)
-    assert cfg["negocio.nombre"] == "Tienda demo · SAVA Basic" and cfg["negocio.whatsapp"] == sava.WHATSAPP
+    assert cfg["negocio.nombre"] == "Perfumes Demo" and cfg["negocio.whatsapp"] == sava.WHATSAPP
     assert cfg["demo.fecha"] == "2026-12-08"
     assert not demo.necesita_renovar(cfg, date(2026, 12, 8))
     assert demo.necesita_renovar(cfg, date(2026, 12, 9))

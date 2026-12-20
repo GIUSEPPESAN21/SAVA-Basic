@@ -1,8 +1,8 @@
-"""Datos de demostración: catálogo base con stock y 30 días de ventas simuladas.
+"""Datos de demostración «Perfumes Demo»: catálogo de perfumería con stock y 30 días de ventas simuladas.
 
-Todo lo que genera este módulo es FICTICIO (catálogo genérico de
-miscelánea, precios de ejemplo, ventas simuladas). Sirve para mostrar el programa funcionando al cliente; antes
-de empezar a operar se borra con «Empezar con datos reales».
+Todo lo que genera este módulo es FICTICIO (perfumes de nombre inventado, precios de ejemplo, ventas
+simuladas). Sirve para mostrar el programa funcionando al cliente; antes de empezar a operar se borra con
+«Empezar con datos reales».
 """
 from __future__ import annotations
 
@@ -17,21 +17,24 @@ from core.inventario import PREFIJO_SKU, etiqueta
 from core.storage import Store, tablas_vacias
 from core.timeutil import BOGOTA, UTC, local_date, now_utc, to_iso_utc
 
-# Peso relativo de cada categoría en las ventas de una miscelánea típica.
+# Peso relativo de cada categoría en las ventas de una perfumería típica.
 _PESO_CATEGORIA = {
-    "Alimentos": 34,
-    "Bebidas": 26,
-    "Aseo y hogar": 12,
-    "Cuidado personal": 9,
-    "Papelería": 8,
-    "Otros": 7,
-    "Tecnología": 2,
+    "Lociones de la casa": 30,
+    "Perfumes mujer": 20,
+    "Perfumes hombre": 16,
+    "Unisex": 8,
+    "Cuerpo y hogar": 12,
+    "Estuches y regalos": 9,
+    "Accesorios": 5,
 }
-# Ventas por hora (7 a. m. a 8 p. m.): picos en la mañana y al final de la tarde.
-_PESO_HORA = {7: 3, 8: 5, 9: 5, 10: 4, 11: 4, 12: 5, 13: 4, 14: 3, 15: 3, 16: 4, 17: 6, 18: 7, 19: 5, 20: 2}
-# Lunes=0 ... domingo=6: sábado y domingo son los días fuertes.
-_VENTAS_DIA = {0: 22, 1: 20, 2: 20, 3: 22, 4: 26, 5: 32, 6: 28}
-_MEDIOS = [("Efectivo", 60), ("Nequi", 20), ("Daviplata", 6), ("Transferencia", 6), ("Datáfono", 8)]
+# Margen de ejemplo por categoría: las lociones preparadas en casa dejan más que el perfume de marca.
+_MARGEN_CATEGORIA = {"Lociones de la casa": 60, "Accesorios": 55, "Cuerpo y hogar": 50}
+_MARGEN_DEFECTO = 42
+# Ventas por hora (9 a. m. a 8 p. m.): picos al mediodía y a la salida del trabajo.
+_PESO_HORA = {9: 3, 10: 4, 11: 5, 12: 6, 13: 4, 14: 4, 15: 5, 16: 6, 17: 8, 18: 8, 19: 5, 20: 2}
+# Lunes=0 ... domingo=6: viernes y sábado son los días fuertes (y las fechas de regalo).
+_VENTAS_DIA = {0: 7, 1: 7, 2: 8, 3: 8, 4: 13, 5: 17, 6: 11}
+_MEDIOS = [("Efectivo", 35), ("Nequi", 22), ("Daviplata", 5), ("Transferencia", 13), ("Datáfono", 25)]
 
 
 def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -> dict[str, pd.DataFrame]:
@@ -56,7 +59,7 @@ def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -
             "categoria": r["categoria"],
             "presentacion": r["presentacion"],
             "precio_venta": precio,
-            "costo": costo_estimado(precio, 30 if r["categoria"] == "Tecnología" else 24),
+            "costo": costo_estimado(precio, _MARGEN_CATEGORIA.get(r["categoria"], _MARGEN_DEFECTO)),
             "stock_minimo": int(r["stock_minimo"]),
             "unidades_paquete": upp,
             "precio_paquete": int(r["precio_paquete_ejemplo"]),
@@ -105,7 +108,7 @@ def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -
                 continue
             lineas = []
             usados: set[str] = set()
-            for _ in range(rnd.choices([1, 2, 3, 4], [40, 35, 18, 7])[0]):
+            for _ in range(rnd.choices([1, 2, 3], [60, 32, 8])[0]):
                 opciones = por_cat[rnd.choices(cats, pesos_cat)[0]]
                 # Rotación: los productos con stock mínimo alto son los que más salen.
                 sku = rnd.choices(opciones, [info[s]["stock_minimo"] for s in opciones])[0]
@@ -117,7 +120,7 @@ def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -
                     unidades, precio = p["unidades_paquete"], p["precio_paquete"]
                 else:
                     modo = "unidad"
-                    cant = rnd.choice([1, 1, 1, 2, 2, 3]) if p["categoria"] == "Alimentos" else rnd.choice([1, 1, 1, 2])
+                    cant = rnd.choice([1, 1, 1, 1, 2])
                     unidades, precio = cant, p["precio_venta"]
                 if unidades > stock[sku]:
                     continue
@@ -183,7 +186,7 @@ def construir(ahora: datetime | None = None, dias: int = 30, semilla: int = 7) -
 
 # Datos del negocio de la demostración: la demo es de SAVA, para mostrarla a posibles clientes.
 CONFIG_DEMO: dict[str, str] = {
-    "negocio.nombre": "Tienda demo · SAVA Basic",
+    "negocio.nombre": "Perfumes Demo",
     "negocio.ciudad": "Buga, Valle del Cauca",
     "negocio.whatsapp": sava.WHATSAPP,
     "recibo.mensaje": "¡Gracias por su compra! Recibo de demostración de SAVA Basic.",

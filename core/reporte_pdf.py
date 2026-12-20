@@ -11,9 +11,9 @@ from core import sava
 from core.analisis import Kpis
 from core.money import format_cop
 
-AZUL = (37, 99, 235)  # azul SAVA #2563EB (sitio oficial)
-TINTA = (15, 23, 42)  # #0F172A
-GRIS = (71, 85, 105)  # #475569
+AZUL = (140, 58, 94)  # ciruela #8C3A5E (demo perfumería)
+TINTA = (43, 22, 32)  # #2B1620
+GRIS = (94, 75, 84)  # #5E4B54
 LOGO = Path(__file__).resolve().parent.parent / "assets" / "logo_oscuro.png"
 
 

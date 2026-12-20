@@ -11,7 +11,7 @@ from core.timeutil import hora_colombiana, local_date, now_utc
 from views.contexto import Ctx, con_pesos, cop, pedido
 from views.ui import encabezado, vitrina_stock
 
-_AZUL = "#2563EB"
+_AZUL = "#8C3A5E"
 _CFG = {"displayModeBar": False}
 
 
@@ -33,12 +33,12 @@ def _rango(hoy: date) -> tuple[date, date] | None:
 def _barras(df, x, y, titulo, horizontal=False):
     fig = px.bar(df, x=y if horizontal else x, y=x if horizontal else y, orientation="h" if horizontal else "v",
                  title=titulo, color_discrete_sequence=[_AZUL])
-    fig.update_layout(margin=dict(l=10, r=10, t=52, b=10), height=360, font=dict(size=15, family="Inter", color="#0F172A"),
+    fig.update_layout(margin=dict(l=10, r=10, t=52, b=10), height=360, font=dict(size=15, family="Inter", color="#2B1620"),
                       xaxis_title=None, yaxis_title=None, separators=",.", paper_bgcolor="#FFFFFF",
                       plot_bgcolor="#FFFFFF", bargap=.28, title=dict(font=dict(size=18, weight=700), x=.02),
-                      hoverlabel=dict(bgcolor="#0F172A", font=dict(color="#FFFFFF", family="Inter")))
-    fig.update_xaxes(gridcolor="#EEF2F7", zeroline=False)
-    fig.update_yaxes(gridcolor="#EEF2F7", zeroline=False)
+                      hoverlabel=dict(bgcolor="#2B1620", font=dict(color="#FFFFFF", family="Inter")))
+    fig.update_xaxes(gridcolor="#F1E8E3", zeroline=False)
+    fig.update_yaxes(gridcolor="#F1E8E3", zeroline=False)
     fig.update_traces(marker_cornerradius=6)
     eje = fig.update_xaxes if horizontal else fig.update_yaxes
     eje(tickprefix="$ ", tickformat=",d")

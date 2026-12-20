@@ -198,7 +198,7 @@ def _form_producto(ctx: Ctx, prefijo: str, base: dict | None = None) -> dict | N
     b = base or {}
     c1, c2 = st.columns(2)
     nombre = c1.text_input("Nombre del producto", value=b.get("nombre", ""), key=f"{prefijo}_nombre",
-                           placeholder="Arroz blanco")
+                           placeholder="Loción Ámbar y Vainilla")
     presentacion = c2.text_input("Presentación (opcional)", value=b.get("presentacion", ""), key=f"{prefijo}_pres",
                                  placeholder="Bolsa 500 g, Talla M, Unidad…")
     cats = _categorias(ctx)

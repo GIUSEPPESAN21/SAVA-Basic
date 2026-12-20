@@ -118,6 +118,13 @@ MEDIOS_PAGO = ("Efectivo", "Nequi", "Daviplata", "Transferencia", "Datáfono")
 # Categorías sugeridas para cualquier comercio. El negocio puede escribir
 # las suyas al crear un producto (SAVA Basic no trae catálogo a la medida).
 CATEGORIAS = (
+    "Lociones de la casa",
+    "Perfumes mujer",
+    "Perfumes hombre",
+    "Unisex",
+    "Cuerpo y hogar",
+    "Estuches y regalos",
+    "Accesorios",
     "General",
     "Alimentos",
     "Bebidas",

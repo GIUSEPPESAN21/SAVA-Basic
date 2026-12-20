@@ -1,14 +1,14 @@
-# SAVA Basic: identidad oficial de SAVA Software (sitio savasoftware.streamlit.app).
-# Azul #2563EB, tinta #0F172A, fondo suave #F6F8FB y tipografía Inter.
-# Es igual para todos los negocios; la marca propia del cliente es SAVA Stock.
+# RAMA DE DEMO «Perfumes Demo» (no va a main): SAVA Basic con paleta de perfumería.
+# Ciruela #8C3A5E, dorado champán #E2B97F, tinta #2B1620, fondo crema #FBF6F1 y tipografía Inter.
+# La plantilla oficial de Basic (azul SAVA) vive en la rama main.
 [theme]
 base = "light"
-primaryColor = "#2563EB"
-backgroundColor = "#F6F8FB"
-secondaryBackgroundColor = "#EFF4FF"
-textColor = "#0F172A"
-linkColor = "#1D4ED8"
-borderColor = "#E2E8F0"
+primaryColor = "#8C3A5E"
+backgroundColor = "#FBF6F1"
+secondaryBackgroundColor = "#F8EDF1"
+textColor = "#2B1620"
+linkColor = "#6B2646"
+borderColor = "#EADFD8"
 font = "Inter"
 headingFont = "Inter"
 codeFont = "monospace"
@@ -20,9 +20,12 @@ headingFontWeights = [800, 700, 700]
 showWidgetBorder = true
 metricValueFontSize = "1.85rem"
 metricValueFontWeight = 700
-dataframeHeaderBackgroundColor = "#0F172A"
+dataframeHeaderBackgroundColor = "#2B1620"
 dataframeHeaderTextColor = "#FFFFFF"
-chartCategoricalColors = ["#2563EB", "#0F172A", "#7FA8FF", "#25D366", "#94A3B8", "#1D4ED8"]
+blueColor = "#8C3A5E"
+blueBackgroundColor = "#F8EDF1"
+blueTextColor = "#6B2646"
+chartCategoricalColors = ["#8C3A5E", "#2B1620", "#E2B97F", "#25D366", "#A38F98", "#6B2646"]
 
 # Inter autoalojada (licencia SIL Open Font License), servida desde static/fonts/.
 [[theme.fontFaces]]
@@ -50,12 +53,12 @@ weight = "700 900"
 style = "normal"
 
 [theme.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-textColor = "#E2E8F0"
-primaryColor = "#7FA8FF"
-linkColor = "#7FA8FF"
-borderColor = "#1E293B"
+backgroundColor = "#2B1620"
+secondaryBackgroundColor = "#3D1F2E"
+textColor = "#EADFD8"
+primaryColor = "#E2B97F"
+linkColor = "#E2B97F"
+borderColor = "#3D1F2E"
 
 [server]
 enableXsrfProtection = true
