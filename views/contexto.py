@@ -10,6 +10,7 @@ from core import auth, demo, sava, schema, tenants
 from core import config as cfg_mod
 from core.inventario import pedido_sugerido, stock_por_sku, tabla_inventario
 from core.money import format_cop
+from core.particionado import ArchivosGitHub, BackendParticionado
 from core.storage import BaseNoDisponibleError, ConflictoError, GitHubBackend, MemoryBackend, Store
 from core.timeutil import hora_colombiana, local_date, now_utc, parse_iso_utc
 
@@ -61,11 +62,25 @@ def _backend_de(repo: str, rama: str, ruta: str):
     return MemoryBackend()
 
 
+def intervalo_guardado() -> float:
+    """Segundos mínimos entre guardados a la nube (`GUARDADO_INTERVALO_S`, 30 por defecto = máx. 120 por hora)."""
+    try:
+        return max(0.0, float(_secreto("GUARDADO_INTERVALO_S", "30")))
+    except ValueError:
+        return 30.0
+
+
 @st.cache_resource(show_spinner="Abriendo la base de datos…")
-def _store(repo: str, rama: str, ruta: str, perfil: str) -> Store:
+def _store(repo: str, rama: str, ruta: str, perfil: str, particionado: bool = False) -> Store:
     if repo:
-        # Las ventas se confirman al instante y la nube se actualiza en segundo plano.
-        s = Store(_backend_de(repo, rama, ruta), guardar_en_segundo_plano=True)
+        if particionado:  # negocio de `?n=`: catálogo + un archivo por mes; `ruta` es su carpeta
+            backend = BackendParticionado(
+                ArchivosGitHub(repo, _secreto("GITHUB_TOKEN"), rama), ruta, legado=f"{ruta}.xlsx"
+            )
+        else:
+            backend = _backend_de(repo, rama, ruta)
+        # Las ventas se confirman al instante y la nube se actualiza en segundo plano, con tope por hora.
+        s = Store(backend, guardar_en_segundo_plano=True, intervalo_minimo=intervalo_guardado())
         s.cargar()
         return s
     # Sin secrets: modo demo en memoria (nada se guarda al reiniciar).
@@ -93,11 +108,13 @@ def slug_solicitado() -> str:
 
 
 def store_de(negocio: tenants.Negocio | None) -> Store:
-    """Base de un negocio: `negocios/<slug>.xlsx`, o el archivo principal de la app si no hay `?n=`."""
+    """Base de un negocio: carpeta `negocios/<slug>/`, o el archivo principal de la app si no hay `?n=`."""
     nube = hay_nube()
-    ruta = negocio.ruta if negocio else _secreto("GITHUB_DB_PATH", "SAVA_BASIC_DB.xlsx")
+    ruta = negocio.carpeta if negocio else _secreto("GITHUB_DB_PATH", "SAVA_BASIC_DB.xlsx")
     perfil = negocio.perfil if negocio else perfil_negocio()
-    return _store(_secreto("GITHUB_REPO") if nube else "", _secreto("GITHUB_BRANCH", "main"), ruta, perfil)
+    return _store(
+        _secreto("GITHUB_REPO") if nube else "", _secreto("GITHUB_BRANCH", "main"), ruta, perfil, negocio is not None
+    )
 
 
 def clave_configurada(negocio: tenants.Negocio | None) -> str:

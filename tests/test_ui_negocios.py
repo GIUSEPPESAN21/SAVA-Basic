@@ -72,10 +72,10 @@ def test_la_clave_del_negocio_principal_no_abre_otro_negocio():
 def test_cada_negocio_escribe_en_su_propio_excel_y_nunca_en_el_principal(monkeypatch):
     secretos = {"GITHUB_TOKEN": "t", "GITHUB_REPO": "u/datos", "GITHUB_BRANCH": "main", "GITHUB_DB_PATH": ""}
     monkeypatch.setattr(contexto, "_secreto", lambda n, d="": secretos.get(n) or d)
-    monkeypatch.setattr(contexto, "_store", lambda repo, rama, ruta, perfil: (repo, rama, ruta, perfil))
-    assert contexto.store_de(None) == ("u/datos", "main", "SAVA_BASIC_DB.xlsx", "general")
+    monkeypatch.setattr(contexto, "_store", lambda *args: args)
+    assert contexto.store_de(None) == ("u/datos", "main", "SAVA_BASIC_DB.xlsx", "general", False)
     perfumes = contexto.store_de(tenants.DEMOS["perfumes-demo"])
-    assert perfumes == ("u/datos", "main", "negocios/perfumes-demo.xlsx", "perfumeria")
+    assert perfumes == ("u/datos", "main", "negocios/perfumes-demo", "perfumeria", True)
 
 
 def test_en_memoria_cada_negocio_tiene_su_propia_base():

@@ -1,6 +1,7 @@
 """Varios negocios en una misma app de SAVA Basic: un Excel por negocio, elegido con `?n=<slug>`.
 
-Cada negocio guarda su base en `negocios/<slug>.xlsx` del repositorio de datos y entra con su propia clave.
+Cada negocio guarda su base en `negocios/<slug>/` del repositorio de datos (catálogo + un archivo por mes, ver
+`core.particionado`) y entra con su propia clave.
 El registro de negocios (nombre, perfil y clave con hash) vive en `negocios/_registro.json` del mismo repositorio.
 Un negocio solo escribe en su propio archivo, aunque todos compartan el token. Sin Streamlit ni reloj.
 """
@@ -40,7 +41,13 @@ class Negocio:
     clave_hash: str = ""  # vacío = usa la clave compartida de la app (APP_PASSWORD)
 
     @property
+    def carpeta(self) -> str:
+        """Carpeta del negocio: `catalogo.xlsx` y un archivo por mes en `operacion/`."""
+        return f"{CARPETA}/{self.slug}"
+
+    @property
     def ruta(self) -> str:
+        """Libro de un solo archivo de versiones anteriores (solo se lee, para no perder datos)."""
         return ruta_de(self.slug)
 
 

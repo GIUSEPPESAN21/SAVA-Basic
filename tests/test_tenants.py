@@ -25,9 +25,9 @@ def test_slug_invalido_o_reservado(malo):
 
 def test_ruta_del_excel_es_por_negocio_y_no_toca_la_base_principal():
     n = tenants.Negocio("ana", "Ana")
-    assert n.ruta == "negocios/ana.xlsx"
-    assert tenants.DEMOS["perfumes-demo"].ruta == "negocios/perfumes-demo.xlsx"
-    assert tenants.RUTA_REGISTRO.startswith("negocios/") and "SAVA_BASIC_DB" not in n.ruta
+    assert n.carpeta == "negocios/ana" and n.ruta == "negocios/ana.xlsx"  # .ruta = formato anterior, solo lectura
+    assert tenants.DEMOS["perfumes-demo"].carpeta == "negocios/perfumes-demo"
+    assert tenants.RUTA_REGISTRO.startswith("negocios/") and "SAVA_BASIC_DB" not in n.carpeta
 
 
 def test_hash_de_clave():

@@ -53,8 +53,9 @@ app de un cliente.
 ## 3c. Varios negocios en una app (demos y clientes)
 
 Una sola app de Streamlit atiende a varios negocios. Cada uno se abre con `?n=<enlace>`
-(`https://<la-app>.streamlit.app/?n=perfumes-demo`), guarda su base en `negocios/<enlace>.xlsx` del repositorio de
-datos y entra con su propia clave. El registro vive en `negocios/_registro.json` (claves con hash, nunca en texto).
+(`https://<la-app>.streamlit.app/?n=perfumes-demo`), guarda su base en la carpeta `negocios/<enlace>/` del
+repositorio de datos (catálogo + un Excel por mes, ver `docs/ARQUITECTURA_MULTINEGOCIO.md`) y entra con su propia
+clave. El registro vive en `negocios/_registro.json` (claves con hash, nunca en texto).
 Sin `?n=` la app es el negocio principal de siempre (`SAVA_BASIC_DB.xlsx`, clave `APP_PASSWORD`).
 
 - **Mismo token, bases separadas:** `GITHUB_TOKEN` y `GITHUB_REPO` son los de siempre; cada negocio solo escribe en
@@ -63,6 +64,8 @@ Sin `?n=` la app es el negocio principal de siempre (`SAVA_BASIC_DB.xlsx`, clave
 - **Negocios de clientes:** agregue `MASTER_PASSWORD = "<clave maestra>"` a los secrets y entre a la app con
   `?admin=1`; en el menú aparece «Negocios». Allí se crea el negocio (nombre, tipo, clave opcional), y el programa
   muestra el enlace y la clave una sola vez.
+- **Tope de guardados:** `GUARDADO_INTERVALO_S` (opcional, 30 por defecto) es el mínimo de segundos entre dos
+  subidas del mismo negocio. Más alto ahorra solicitudes; `0` sube cada cambio de inmediato.
 - **Un negocio por app (alternativa):** `PERFIL_NEGOCIO = "perfumeria"` en los secrets de una app aparte activa el
   catálogo de perfumería y la pantalla del termo sin usar `?n=`.
 

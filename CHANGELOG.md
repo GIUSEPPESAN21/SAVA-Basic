@@ -1,5 +1,19 @@
 # Cambios
 
+## 0.6.0 · 2026-12-20
+- Cada negocio guarda su base partida por mes: `negocios/<enlace>/catalogo.xlsx` (productos y configuración) y
+  `negocios/<enlace>/operacion/AAAA-MM.xlsx` (movimientos, ventas, ítems y cierres del mes). Cada guardado sube
+  solo los archivos que cambiaron (por huella de contenido), así que el peso de un guardado deja de crecer con el
+  historial. Un negocio que aún tenga `negocios/<enlace>.xlsx` se lee igual y se parte en su primer guardado.
+  El negocio principal (`SAVA_BASIC_DB.xlsx`) y la app de un solo negocio no cambian.
+- Tope de guardados por hora: el primer guardado tras un rato sin cambios sube de inmediato y los siguientes se
+  agrupan hasta cumplir `GUARDADO_INTERVALO_S` (30 s por defecto, secret opcional; `0` = como antes). Con 30 s un
+  negocio hace como máximo 120 subidas por hora. «Salir» no espera el intervalo.
+- `core/storage.py` (archivo congelado) cambió a pedido de Joseph: `Store(intervalo_minimo=...)`. El resto de su
+  comportamiento es el mismo.
+- `scripts/medir_almacenamiento.py`: mide con el código real cuánto escribe cada modelo (libro único vs. partido).
+- Guía para trabajar en el repo: `docs/ARQUITECTURA_MULTINEGOCIO.md` y reglas nuevas en `CLAUDE.md`.
+
 ## 0.5.0 · 2026-12-20
 - Varios negocios en una misma app: `?n=<enlace>` abre el negocio y cada uno guarda su base en
   `negocios/<enlace>.xlsx` del repositorio de datos, con su propia clave (cifrada con PBKDF2). Un negocio solo
