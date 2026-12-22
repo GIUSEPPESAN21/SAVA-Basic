@@ -2,7 +2,7 @@
 
 ## Colores y tarjeta de SAVA · 2026-12-22
 - Colores de SAVA: grafito y un solo azul oscuro (#1D4ED8), sin azules claros. Los colores y el logo de cada negocio no cambian.
-- Tarjeta de SAVA nueva: colibrí, nombre, lema, WhatsApp e Instagram, con una franja del color del negocio.
+- Tarjeta de SAVA nueva: logo oficial en blanco, nombre, lema y botones de WhatsApp e Instagram, con una franja del color del negocio.
 
 ## 0.7.0 · 2026-12-22
 - **Datos:** con varios negocios en el mismo repositorio, GitHub rechaza los guardados que chocan (409). Ahora se
