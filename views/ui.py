@@ -1,7 +1,7 @@
 """Piezas visuales compartidas (solo interfaz, sin lógica de negocio).
 
 Identidad de SAVA Software tomada del sitio oficial: tipografía Inter,
-azul #2563EB, tinta #0F172A y verde WhatsApp #25D366; o el color acordado
+azul #1D4ED8, grafito #0D1117 y verde WhatsApp #25D366; o el color acordado
 con el cliente (`core/paleta.py`). Todo es HTML/CSS
 estático y liviano; solo se usan selectores `data-testid` estables de
 Streamlit y clases propias `.sb-*`.
@@ -65,7 +65,8 @@ CSS = f"""
 }}
 
 .sb-cabecera {{
-  background: linear-gradient(120deg, {TINTA} 0%, var(--sb-medio) 55%, {AZUL_OSCURO} 100%);
+  background: radial-gradient(560px 260px at 100% 0, {AZUL}, transparent 72%),
+    linear-gradient(160deg, {TINTA}, var(--sb-medio));
   color: #FFFFFF; border-radius: 18px; padding: 1.15rem 1.5rem; margin: 0 0 1.3rem 0;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   box-shadow: 0 8px 24px rgba(15,23,42,.18);
@@ -112,7 +113,8 @@ CSS = f"""
 .sb-tarjeta.sb-actual {{ border: 2px solid {AZUL}; background: {AZUL_CLARO}; }}
 
 .sb-hero {{
-  background: linear-gradient(135deg, {TINTA} 0%, var(--sb-medio) 60%, {AZUL_OSCURO} 100%); color: #FFFFFF;
+  background: radial-gradient(620px 420px at 100% 0, {AZUL}, transparent 70%),
+    linear-gradient(160deg, {TINTA}, var(--sb-medio)); color: #FFFFFF;
   border-radius: 22px; padding: 2rem 2.1rem; box-shadow: 0 12px 32px rgba(15,23,42,.22);
 }}
 .sb-hero img.sb-logo {{ height: 54px; width: auto; }}
@@ -244,6 +246,8 @@ _NATIVAS = """<style>
 [data-testid='stMain'] [data-testid='stMarkdownContainer'] a:not([class]) { color: var(--sb-oscuro); }
 /* En el celular el logo del menú cerrado queda arriba: el encabezado baja para no taparse. */
 @media (max-width: 768px) { [data-testid='stMainBlockContainer'] { padding-top: 4.2rem; } }
+/* Al final de la página, el botón fijo de ayuda queda debajo de la tarjeta de SAVA y no la tapa. */
+[data-testid='stMain']:has(.sb-flotante) .svm-pie { margin-bottom: 4.6rem; }
 </style>"""
 
 
@@ -276,13 +280,12 @@ def soporte_flotante(negocio: str, pantalla: str = "") -> None:
 
 def pie_sava() -> None:
     """Pie de página de SAVA al final de cada pantalla: logo, nombre, lema, enlace, WhatsApp e Instagram."""
-    st.html(marca.bloque_html(imagen_b64("logo_blanco.png")))
+    st.html(marca.bloque_html())
 
 
 def sello_sidebar(negocio: str) -> None:
     """Bloque de SAVA al final de la barra lateral: logo, lema, enlace, WhatsApp e Instagram."""
-    st.html(marca.bloque_html(imagen_b64("logo_blanco.png"), lateral=True,
-                              mensaje_wa=sava.mensaje_soporte(negocio)))
+    st.html(marca.bloque_html(lateral=True, mensaje_wa=sava.mensaje_soporte(negocio)))
 
 
 def tarjeta(titulo: str, etiqueta: str, linea: str, items: tuple[str, ...] | list[str], actual: bool = False) -> str:

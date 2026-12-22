@@ -162,7 +162,7 @@ def test_color_y_logo_propios_en_la_portada():
     texto = _todo_el_texto(_app("ana"))
     assert "--sb-primario:#0F766E" in texto and "class=\\'sp-logo-negocio" in texto
     normal = _todo_el_texto(_app(""))
-    assert "--sb-primario:#2563EB" in normal and "class=\\'sp-logo-negocio" not in normal  # Basic sale azul SAVA
+    assert "--sb-primario:#1D4ED8" in normal and "class=\\'sp-logo-negocio" not in normal  # Basic sale azul SAVA
     assert "--sb-primario:#8C3A5E" in _todo_el_texto(_app("perfumes-demo"))
 
 
