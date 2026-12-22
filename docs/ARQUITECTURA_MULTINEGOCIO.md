@@ -12,11 +12,11 @@ pregunta antes de inventar.
 | Datos | Un repositorio **privado** de datos con **como máximo 3 negocios**. Si hay más, se abre otro repositorio de datos, no otro de código. |
 | Un negocio | Una carpeta: `negocios/<enlace>/catalogo.xlsx` + `negocios/<enlace>/operacion/AAAA-MM.xlsx` (un archivo por mes). |
 | Entrada | `https://<app>.streamlit.app/?n=<enlace>`. Sin `?n=` es el negocio principal (`SAVA_BASIC_DB.xlsx`). |
-| Personalización | Es **dato, no código**: nombre, perfil (`core/demo.py`: general o perfumería) y clave, guardados en `negocios/_registro.json`. |
+| Personalización | Es **dato, no código**: nombre, tipo (general o perfumería), color, logo y clave. Todo en `negocios/_registro.json`; el logo en `negocios/<enlace>/logo.png`. |
 | Token | **Un token por repositorio de datos**, no uno por cliente. Cada negocio solo escribe en su carpeta. |
-| Clave | Cada negocio tiene la suya (PBKDF2). Las demos usan `APP_PASSWORD`. Nada de claves en el código. |
+| Clave | Cada negocio tiene la suya (PBKDF2). Las demos usan `APP_PASSWORD` y no la muestran en pantalla. Nada de claves en el código. |
 
-Lo que Basic **no** hace: marca, campos o flujos a la medida de un cliente. Eso es SAVA Stock.
+Lo que Basic **no** hace: campos, pantallas o flujos a la medida de un cliente. Eso es SAVA Stock.
 
 ## 2. Por qué está hecho así (cifras medidas)
 
@@ -78,18 +78,18 @@ Límites del lado de GitHub (documentación oficial; revisarlos antes de promete
 ## 4. Recetas (pasos exactos)
 
 **1. Crear un negocio.** Secrets de la app: `MASTER_PASSWORD`. Abrir la app con `?admin=1` → «Negocios» → nombre, tipo,
-clave opcional → «Crear negocio». Copiar enlace y clave (se muestran una vez). No se toca código ni se crea ningún repo.
+color y logo (opcionales), clave opcional → «Crear negocio». Copiar enlace y clave (se muestran una vez). No se toca código ni se crea ningún repo.
 Verifica: abrir `?n=<enlace>` y entrar.
 
 **2. Cambiar la clave de un negocio.** «Negocios» → «Negocios creados» → el negocio → «Cambiar la clave». Entregarla por WhatsApp una sola vez.
 
-**3. Retirar un negocio.** La pantalla «Negocios» todavía no tiene botón de pausa ni de borrado. Para retirarlo: primero
-receta 8 (copia para el cliente), luego quitar su entrada de `negocios/_registro.json` en el repositorio de datos y,
-si Joseph lo decide, borrar la carpeta `negocios/<enlace>/`. Mientras tanto basta con no entregar el enlace.
+**3. Pausar o retirar un negocio.** «Negocios» → el negocio → «Pausar el programa»: nadie entra y los datos quedan
+guardados; «Reactivar» lo devuelve igual. Para retirarlo del todo: receta 8 (copia para el cliente) y, solo si Joseph
+lo decide, quitar su entrada del registro y borrar la carpeta `negocios/<enlace>/`.
 
-**4. Personalizar para un cliente.** Si el cambio es solo nombre, colores de un perfil existente o catálogo inicial:
-perfil en `core/demo.py` y `PERFIL_NEGOCIO`. Si pide campos, pantallas o flujos propios: **no se hace en Basic**; es SAVA
-Stock (otro repo). Los colores del tema son globales (`.streamlit/config.toml`).
+**4. Personalizar para un cliente.** Color y logo: «Negocios» → el negocio → «Guardar color y logo». Con un solo
+color se arma toda la paleta (`core/paleta.py`), y se oscurece lo necesario para que el texto siempre se lea; el logo se
+achica y se guarda como PNG. Si pide campos, pantallas o flujos propios: **no se hace en Basic**; es SAVA Stock.
 
 **5. Medir capacidad.**
 1. Tamaño del repositorio de datos: `gh api repos/<dueño>/<datos> --jq .size` (KB).
@@ -116,20 +116,42 @@ repositorio, más de 500 MB, o tiempo de guardado molesto para el cajero. Neon g
 proyecto (verificar en neon.com/pricing antes de decidir). Implica un `Backend` nuevo (el `Store` y las pantallas no
 cambian) y pruebas; es un trabajo aparte.
 
-**10. GitHub responde 403 o 429.** Es el límite secundario. No reintentar en bucle: esperar, subir
+**10. GitHub responde 403 o 429.** Es el límite secundario (el mensaje lo distingue de un token vencido). No reintentar en bucle: esperar, subir
 `GUARDADO_INTERVALO_S` y revisar si hay más de 3 negocios o un token compartido con otra app.
 
-## 5. Reglas que no se rompen
+**11. Recuperar una versión anterior.** Cada guardado es un commit del repositorio de datos: abrir el archivo en GitHub →
+«History» → la versión buena → descargar, y subirla de nuevo con el mismo nombre. Hacerlo con el negocio en pausa, para
+que nadie guarde encima, y reiniciar la app (Manage app → Reboot) antes de reactivarlo.
 
-Ver `CLAUDE.md` (reglas 1 a 17). Las que más importan aquí: ningún negocio escribe fuera de su carpeta, el token no se
+## 5. Seguridad de los datos
+
+| Riesgo | Qué hace el programa |
+|---|---|
+| Dos negocios guardan al tiempo en el mismo repositorio (GitHub rechaza uno con 409) | Reintenta hasta 6 veces con espera al azar si el archivo **de ese negocio** no cambió |
+| Alguien cambió el mismo archivo por fuera | No pisa nada: avisa «conflicto» y pide volver a leer |
+| Token vencido o sin permiso, o GitHub caído | Lo dice en pantalla; nunca abre una base vacía ni guarda encima |
+| Un mes no se puede leer | No abre la base incompleta |
+| El servidor se reinicia de forma ordenada | Sube lo pendiente antes de cerrar |
+| El servidor muere de golpe | **Se pueden perder hasta `GUARDADO_INTERVALO_S` segundos** (30 por defecto) |
+| Prueban claves al azar | 5 fallos = 5 minutos de espera en ese navegador; 60 por hora como tope del negocio |
+| Cambian la clave o dejan la sesión abierta | Se cierran las sesiones con la clave anterior y las que llevan 10 horas sin uso |
+| Enlaces inventados | No gastan solicitudes a GitHub |
+
+El enlace `?n=` **no es un secreto**: lo que protege es la clave. Cada negocio debe tener la suya (mínimo 10 caracteres
+o la que genera SAVA).
+
+## 6. Reglas que no se rompen
+
+Ver `CLAUDE.md` (reglas 1 a 20). Las que más importan aquí: ningún negocio escribe fuera de su carpeta, el token no se
 duplica por cliente, nunca se crea un repositorio de código por cliente, y `core/storage.py` solo cambia a pedido.
 
-## 6. Mapa del código
+## 7. Mapa del código
 
 - `core/tenants.py`: negocio, registro `negocios/_registro.json`, claves, `DEMOS`.
 - `core/particionado.py`: `BackendParticionado` (catálogo + un libro por mes, escribe solo lo que cambió), `ArchivosGitHub`,
   `ArchivosMemoria`.
 - `core/storage.py`: `Store` (todo en memoria, transacciones, guardado en segundo plano con `intervalo_minimo`).
 - `views/contexto.py`: elige el negocio por `?n=`, arma el `Store` y lee `GUARDADO_INTERVALO_S`.
+- `core/paleta.py`, `core/logo.py`: colores y logo de cada negocio. `views/tarjetas.py`: tarjetas y listas (sin tablas).
 - `views/negocios.py`: pantalla de administración de SAVA.
 - `scripts/medir_almacenamiento.py`, `scripts/exportar_negocio.py`: medir y exportar.

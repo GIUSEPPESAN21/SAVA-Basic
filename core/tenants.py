@@ -21,7 +21,7 @@ from core.storage import Backend, ConflictoError
 CARPETA = "negocios"
 RUTA_REGISTRO = f"{CARPETA}/_registro.json"
 MAX_RECOMENDADO = 3  # negocios por repositorio de datos (Basic y Stock)
-CLAVE_MIN = 8
+CLAVE_MIN = 10
 CLAVE_MAX = 64
 _ITERACIONES = 600_000  # OWASP para PBKDF2-SHA256; los hash viejos se siguen leyendo con las suyas
 RECARGA_MINIMA_S = 15  # enlaces inventados no pueden gastar el límite de consultas a GitHub

@@ -213,9 +213,37 @@ def imagen_b64(nombre: str) -> str:
     return f"data:{tipo};base64,{base64.b64encode(ruta.read_bytes()).decode('ascii')}"
 
 
+# Piezas propias de Streamlit: su color sale de config.toml (azul SAVA), igual para toda la app. Aquí toman el del
+# negocio que está abierto, sin tocar la configuración que comparten todos.
+_NATIVAS = """<style>
+[data-testid='stApp'] { background: var(--sb-fondo); }
+[data-testid='stSidebar'] { background: var(--sb-tinta); }
+[data-testid='stMain'] [data-testid^='stBaseButton-primary'], [role='dialog'] [data-testid^='stBaseButton-primary'] {
+  background: var(--sb-primario); border-color: var(--sb-primario); color: #FFFFFF; }
+[data-testid='stMain'] [data-testid^='stBaseButton-primary']:hover,
+[role='dialog'] [data-testid^='stBaseButton-primary']:hover {
+  background: var(--sb-oscuro); border-color: var(--sb-oscuro); }
+[data-testid^='stBaseButton-primary']:disabled { opacity: .45; }
+[data-testid='stMain'] [data-testid='stBaseButton-secondary']:hover {
+  border-color: var(--sb-primario); color: var(--sb-primario); }
+[data-testid='stTab'] .react-aria-SelectionIndicator { background: transparent !important; }
+[data-testid='stButtonGroup'] button[data-selected='true'] {
+  background: var(--sb-claro) !important; border-color: var(--sb-primario) !important; color: var(--sb-oscuro) !important; }
+[data-testid='stButtonGroup'] button[data-selected='true'] * { color: var(--sb-oscuro) !important; }
+[data-testid='stMain'] [data-testid='stTextInputRootElement'], [data-testid='stMain'] [data-testid='stDateInputField'],
+[data-testid='stMain'] [data-testid='stMultiSelect'] [role='group'],
+[data-testid='stMain'] [data-testid='stSelectbox'] [role='group'] { background: var(--sb-claro); }
+[data-testid='stMain'] input[type='checkbox'], [data-testid='stMain'] input[type='radio'] {
+  accent-color: var(--sb-primario); }
+[data-testid='stMain'] [data-testid='stMarkdownContainer'] a:not([class]) { color: var(--sb-oscuro); }
+/* En el celular el logo del menú cerrado queda arriba: el encabezado baja para no taparse. */
+@media (max-width: 768px) { [data-testid='stMainBlockContainer'] { padding-top: 4.2rem; } }
+</style>"""
+
+
 def estilos(paleta: pal.Paleta = pal.SAVA) -> None:
     """Hojas de estilo con los colores del negocio. Va antes de cualquier otra cosa en pantalla."""
-    st.html(f"<style>{paleta.css()}</style>" + CSS + tarjetas.CSS + marca.CSS)
+    st.html(f"<style>{paleta.css()}</style>" + CSS + _NATIVAS + tarjetas.CSS + marca.CSS)
 
 
 def encabezado(titulo: str, subtitulo: str = "", etiqueta: str = "") -> None:
