@@ -17,7 +17,8 @@ from core.inventario import (
     registrar_entrada,
 )
 from core.money import DineroInvalidoError, parse_pesos
-from views.contexto import Ctx, con_pesos, cop, ejecutar, inventario, pedido, stock
+from views.contexto import Ctx, cop, ejecutar, inventario, pedido, stock
+from views.tarjetas import fila_carga, filas, registros, tarjeta_pedido, tarjeta_producto, tarjetas
 from views.ui import encabezado, vitrina_stock
 
 
@@ -50,22 +51,13 @@ def _selector(ctx: Ctx, key: str, solo_activos: bool = True):
 
 def render(ctx: Ctx) -> None:
     encabezado("Inventario", "Qué hay, qué falta y qué pedir")
-    t = st.tabs(["Existencias", "Qué pedir", "Entrada de mercancía", "Ajuste por conteo", "Nuevo producto",
-                 "Editar producto", "Carga masiva"])
-    with t[0]:
-        _existencias(ctx)
-    with t[1]:
-        _pedido(ctx)
-    with t[2]:
-        _entrada(ctx)
-    with t[3]:
-        _ajuste(ctx)
-    with t[4]:
-        _nuevo(ctx)
-    with t[5]:
-        _editar(ctx)
-    with t[6]:
-        _carga(ctx)
+    # Pestañas perezosas: solo se arma la que está abierta (más rápido en el celular).
+    vistas = {"Existencias": _existencias, "Qué pedir": _pedido, "Entrada de mercancía": _entrada,
+              "Ajuste por conteo": _ajuste, "Nuevo producto": _nuevo, "Editar producto": _editar, "Carga masiva": _carga}
+    for pestana, pintar in zip(st.tabs(list(vistas), key="inv_tab", on_change="rerun"), vistas.values(), strict=True):
+        if pestana.open:
+            with pestana:
+                pintar(ctx)
     st.write("")
     vitrina_stock(ctx.cfg.get("negocio.nombre", ""), "¿Necesita más control de la bodega?")
 
@@ -92,27 +84,10 @@ def _existencias(ctx: Ctx) -> None:
                       | (vista["sku"].str.lower() == t)]
     cols = ["sku", "nombre", "presentacion", "categoria", "stock", "stock_minimo", "estado", "precio_venta",
             "precio_paquete", "costo", "margen_pct", "valor_costo", "codigo_barras"]
-    st.dataframe(
-        con_pesos(vista[cols], "precio_venta", "precio_paquete", "costo", "valor_costo"),
-        hide_index=True,
-        width="stretch",
-        height=480,
-        column_config={
-            "sku": "Código",
-            "nombre": "Producto",
-            "presentacion": "Presentación",
-            "categoria": "Categoría",
-            "stock": "Stock",
-            "stock_minimo": "Mínimo",
-            "estado": "Estado",
-            "precio_venta": "Precio und.",
-            "precio_paquete": "Precio paquete",
-            "costo": "Costo",
-            "margen_pct": st.column_config.NumberColumn("Margen", format="%d %%"),
-            "valor_costo": "Valor a costo",
-            "codigo_barras": "Código de barras",
-        },
-    )
+    if vista.empty:
+        st.info("Ningún producto coincide con la búsqueda.")
+    else:
+        tarjetas(registros(vista), lambda r: tarjeta_producto(r, cop), "existencias")
     st.download_button("Descargar inventario en Excel", lambda: _excel(vista[cols], "inventario"), "inventario.xlsx",
                        icon=":material/download:")
 
@@ -125,22 +100,7 @@ def _pedido(ctx: Ctx) -> None:
         st.success("No hay nada que pedir por ahora.")
         return
     st.metric("Costo aproximado del pedido", cop(int(ped["costo_estimado"].sum())))
-    st.dataframe(
-        con_pesos(ped, "costo_estimado"),
-        hide_index=True,
-        width="stretch",
-        column_config={
-            "sku": "Código",
-            "nombre": "Producto",
-            "categoria": "Categoría",
-            "stock": "Hay",
-            "stock_minimo": "Mínimo",
-            "venta_diaria": st.column_config.NumberColumn("Venta diaria", format="%.1f"),
-            "pedir_unidades": "Pedir (und.)",
-            "pedir_paquetes": "Pedir (paquetes)",
-            "costo_estimado": "Costo aprox.",
-        },
-    )
+    tarjetas(registros(ped), lambda r: tarjeta_pedido(r, cop), "pedido")
     st.download_button("Descargar pedido en Excel", lambda: _excel(ped, "pedido"), "pedido_sugerido.xlsx",
                        icon=":material/download:")
 
@@ -280,13 +240,15 @@ def _carga(ctx: Ctx) -> None:
     except Exception:  # noqa: BLE001 - archivo del usuario
         st.error("No pude leer el archivo. Verifique que sea la plantilla en formato .xlsx.")
         return
-    filas, errores = catalogo.validar_carga(df)
-    st.markdown(f"**{len(filas)}** productos listos para cargar · **{len(errores)}** con errores.")
+    listos, errores = catalogo.validar_carga(df)
+    st.markdown(f"**{len(listos)}** productos listos para cargar · **{len(errores)}** con errores.")
     for e in errores[:20]:
         st.warning(e)
-    if filas:
-        st.dataframe(pd.DataFrame(filas).head(50), hide_index=True, width="stretch")
-        if st.button(f"Cargar {len(filas)} productos", type="primary"):
-            skus = ejecutar(lambda: crear_productos_lote(ctx.store, [ProductoNuevo(**f) for f in filas]))
+    if listos:
+        filas(listos[:30], lambda f: fila_carga(f, cop))
+        if len(listos) > 30:
+            st.caption(f"Se muestran 30 de {len(listos)}; se cargan todos.")
+        if st.button(f"Cargar {len(listos)} productos", type="primary"):
+            skus = ejecutar(lambda: crear_productos_lote(ctx.store, [ProductoNuevo(**f) for f in listos]))
             if skus:
                 st.success(f"Se cargaron {len(skus)} productos.")

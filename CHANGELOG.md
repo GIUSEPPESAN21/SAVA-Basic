@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.7.0 · 2026-12-22
+- **Datos:** con varios negocios en el mismo repositorio, GitHub rechaza los guardados que chocan (409). Ahora se
+  reintentan sin pisar nada; un token vencido, un repositorio que no se ve o un mes ilegible se avisan en vez de abrir
+  una base vacía o incompleta; al apagarse el servidor se sube lo pendiente.
+- **Acceso:** la clave nunca se muestra en la portada, tampoco en las demos. El bloqueo por claves malas es por
+  navegador (no deja afuera a todo el negocio), la sesión vence a las 10 horas sin uso o al cambiar la clave, y las
+  claves nuevas se guardan con PBKDF2 de 600.000 vueltas (las anteriores siguen sirviendo).
+- **Color y logo por negocio** desde «Negocios», sin tocar código. También pausar y reactivar un negocio.
+- **Tarjetas y listas en lugar de tablas** en todas las pantallas, como en Estanco La Quinta.
+- Con ventas reales ya no se pueden cargar datos de demostración encima, y empezar de cero pide escribir el nombre.
+
 ## 0.6.0 · 2026-12-20
 - Cada negocio guarda su base partida por mes: `negocios/<enlace>/catalogo.xlsx` (productos y configuración) y
   `negocios/<enlace>/operacion/AAAA-MM.xlsx` (movimientos, ventas, ítems y cierres del mes). Cada guardado sube

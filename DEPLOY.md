@@ -46,7 +46,7 @@ GITHUB_REPO = "GIUSEPPESAN21/SAVA-Basic-Database"
 DEMO_PUBLICA = "si"
 ```
 
-Con `DEMO_PUBLICA = "si"`: la pantalla de acceso muestra la clave, Ajustes y el borrado quedan bloqueados y la
+Con `DEMO_PUBLICA = "si"`: la clave **no** se muestra en la portada (la escribe quien hace la demostración), Ajustes y el borrado quedan bloqueados y la
 demostración se regenera sola una vez al día (así «Hoy» siempre tiene ventas). **Nunca** poner `DEMO_PUBLICA` en la
 app de un cliente.
 
@@ -62,7 +62,7 @@ Sin `?n=` la app es el negocio principal de siempre (`SAVA_BASIC_DB.xlsx`, clave
   su archivo. Máximo recomendado: 3 negocios por repositorio de datos (la pantalla avisa).
 - **Perfumes Demo:** ya existe en `?n=perfumes-demo`, entra con `APP_PASSWORD` y se regenera cada día.
 - **Negocios de clientes:** agregue `MASTER_PASSWORD = "<clave maestra>"` a los secrets y entre a la app con
-  `?admin=1`; en el menú aparece «Negocios». Allí se crea el negocio (nombre, tipo, clave opcional), y el programa
+  `?admin=1`; en el menú aparece «Negocios». Allí se crea el negocio (nombre, tipo, color, logo, clave opcional), y el programa
   muestra el enlace y la clave una sola vez.
 - **Tope de guardados:** `GUARDADO_INTERVALO_S` (opcional, 30 por defecto) es el mínimo de segundos entre dos
   subidas del mismo negocio. Más alto ahorra solicitudes; `0` sube cada cambio de inmediato.

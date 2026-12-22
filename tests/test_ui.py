@@ -76,3 +76,11 @@ def test_salir_vuelve_al_acceso():
     at.run()
     assert not at.exception
     assert any(t.label == "Clave" for t in at.text_input)
+
+def test_cada_pestana_de_inventario_abre_sin_error():
+    # Pestañas perezosas: cada una se arma solo al abrirla, así que hay que abrirlas todas.
+    at = _vista("inventario")
+    for pestana in [t.label for t in at.tabs]:
+        at.session_state["inv_tab"] = pestana
+        at.run()
+        assert not at.exception, (pestana, at.exception)

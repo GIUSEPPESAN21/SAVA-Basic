@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 from datetime import datetime
+from html import escape
 from pathlib import Path
 
 import streamlit as st
 
-from core import auth, demo, sava
+from core import auth, demo, sava, tenants
+from core.storage import BaseNoDisponibleError
 from core.timeutil import hora_colombiana, now_utc
 from views import (
     ajustes,
@@ -22,69 +24,67 @@ from views import (
     ventas,
 )
 from views.contexto import (
+    abrir_sesion,
     clave_configurada,
     clave_correcta,
     directorio,
     estado_guardado,
     hay_nube,
+    logo_de,
+    navegador,
     obtener_ctx,
+    perfil_negocio,
     salir,
+    sesion_abierta,
     slug_solicitado,
 )
 from views.ui import boton_whatsapp, estilos, pie_sava, sello_sidebar, soporte_flotante
 
 st.set_page_config(page_title="SAVA Basic · Inventario y ventas · SAVA Software", page_icon="assets/icono.png",
                    layout="wide")
-estilos()
 
 _LOGO_SAVA_BLANCO = Path(__file__).resolve().parent / "assets" / "logo_blanco.png"
 
 
 @st.cache_resource(show_spinner=False)
-def _cerrojo(slug: str) -> auth.Cerrojo:
-    """Un contador por negocio: recargar la página o abrir otra pestaña no lo reinicia, y las claves
-    mal escritas en un negocio no dejan por fuera a los demás."""
-    return auth.Cerrojo()
+def _limite(slug: str) -> auth.LimiteIntentos:
+    """Un contador por negocio: las claves mal escritas en un negocio no afectan a los demás."""
+    return auth.LimiteIntentos()
 
 
-def _pantalla_bloqueo(nombre: str, hasta: datetime) -> None:
-    st.error(f"Por seguridad, el acceso quedó bloqueado {auth.BLOQUEO_MINUTOS} minutos tras "
-             f"{auth.MAX_INTENTOS} claves incorrectas. Podrá intentarlo de nuevo a las "
+def _pantalla_espera(nombre: str, hasta: datetime) -> None:
+    st.error("Demasiadas claves incorrectas. Por seguridad, espere y vuelva a intentarlo a las "
              f"**{hora_colombiana(hasta).split(' ', 1)[1]}**.", icon=":material/lock:")
     boton_whatsapp("¿Olvidó la clave? Escríbanos", sava.enlace_soporte(nombre, "Acceso", "Olvidé la clave"))
     pie_sava()
     st.stop()
 
 
-def _login(nombre: str, slug: str, publica: bool, configurada: str) -> None:
-    with portada.portada(_LOGO_SAVA_BLANCO, nombre, pie=False):
-        if configurada == "demo" and not hay_nube():
-            st.info("Modo demostración sin base en la nube. Clave: **demo**", icon=":material/science:")
-        elif publica and configurada and not configurada.startswith("pbkdf2$"):
-            st.info(f"**Demo pública de SAVA Basic.** Clave: **{configurada}**  \nPruebe vender, revisar el "
-                    "inventario y ver los reportes. Los datos son de ejemplo.", icon=":material/science:")
+def _login(nombre: str, slug: str, configurada: str, logo: str) -> None:
+    with portada.portada(_LOGO_SAVA_BLANCO, nombre, pie=False, logo_negocio=logo):
+        if configurada == "demo" and not hay_nube():  # equipo de desarrollo: sin nube no hay datos que cuidar
+            st.info("Modo de prueba sin base en la nube. Clave: **demo**", icon=":material/science:")
         else:
-            st.caption("Ingrese la clave del negocio para entrar.")
+            st.caption("Ingrese la clave para entrar.")
         if not configurada:
             st.error("Falta APP_PASSWORD en los secrets de Streamlit. Ver DEPLOY.md.")
             boton_whatsapp("Pedir ayuda a SAVA", sava.enlace_soporte(nombre, "Acceso", "Falta la clave del programa"))
             st.stop()
-        # Sin bloqueo en la demo pública: la clave está a la vista y un bloqueo solo dejaría a todos por fuera.
-        cerrojo = None if publica else _cerrojo(slug)
-        hasta = cerrojo.bloqueado_hasta(now_utc()) if cerrojo else None
+        limite, quien = _limite(slug), navegador()
+        hasta = limite.bloqueado_hasta(quien, now_utc())
         if hasta is not None:
-            _pantalla_bloqueo(nombre, hasta)
+            _pantalla_espera(nombre, hasta)
         with st.form("login"):
             clave = st.text_input("Clave", type="password")
             if st.form_submit_button("Entrar", type="primary", width="stretch"):
-                if cerrojo and cerrojo.bloqueado_hasta(now_utc()) is not None:
-                    st.rerun()  # otra pestaña activó el bloqueo mientras este formulario estaba abierto
-                if clave_correcta(clave, configurada):
-                    if cerrojo:
-                        cerrojo.registrar_exito()
-                    st.session_state["autenticado"] = slug or "_"
+                if limite.bloqueado_hasta(quien, now_utc()) is not None:
                     st.rerun()
-                if cerrojo and cerrojo.registrar_fallo(now_utc()) is not None:
+                if clave_correcta(clave, configurada):
+                    limite.registrar_exito(quien)
+                    abrir_sesion(slug, configurada)
+                    st.rerun()
+                limite.registrar_fallo(quien, now_utc())
+                if limite.bloqueado_hasta(quien, now_utc()) is not None:
                     st.rerun()
                 st.error("Clave incorrecta.")
     pie_sava()
@@ -97,20 +97,55 @@ def _no_encontrado() -> None:
     pie_sava()
 
 
+def _en_pausa(nombre: str) -> None:
+    with portada.portada(_LOGO_SAVA_BLANCO, nombre, pie=False):
+        st.info("Este programa está en pausa. Sus datos están guardados.", icon=":material/pause_circle:")
+        boton_whatsapp("Hablar con SAVA", sava.enlace_soporte(nombre, "Acceso", "Programa en pausa"))
+    pie_sava()
+
+
+def _sin_base(exc: Exception) -> None:
+    """La nube no respondió: se dice claro y no se muestra una base vacía o incompleta."""
+    with portada.portada(_LOGO_SAVA_BLANCO, "SAVA Basic", pie=False):
+        st.error("No se pudo abrir la base de datos. Sus datos están guardados; intente de nuevo en un minuto.",
+                 icon=":material/cloud_off:")
+        if st.button("Reintentar", type="primary", width="stretch"):
+            st.rerun()
+        boton_whatsapp("Avisar a SAVA", sava.enlace_soporte("SAVA Basic", "Acceso", f"Base no disponible: {exc}"))
+    pie_sava()
+
+
 def main() -> None:
     slug = slug_solicitado()
-    negocio = directorio().obtener(slug) if slug else None
+    try:
+        negocio = directorio().obtener(slug) if slug else None
+    except BaseNoDisponibleError as exc:
+        estilos()
+        _sin_base(exc)
+        return
+    estilos(negocio.paleta if negocio else tenants.paleta_de_perfil(perfil_negocio()))
     if slug and negocio is None:
         _no_encontrado()
         return
-    ctx = obtener_ctx(negocio)
+    if negocio and not negocio.activo:
+        _en_pausa(negocio.nombre)
+        return
+    configurada = clave_configurada(negocio)
+    try:
+        ctx = obtener_ctx(negocio)
+    except BaseNoDisponibleError as exc:
+        _sin_base(exc)
+        return
     nombre = ctx.cfg.get("negocio.nombre") or (negocio.nombre if negocio else "Mi negocio")
-    if st.session_state.get("autenticado") != (slug or "_"):
-        _login(nombre, slug, ctx.demo_publica, clave_configurada(negocio))
+    logo = logo_de(negocio)
+    if not sesion_abierta(slug, configurada):
+        _login(nombre, slug, configurada, logo)
         return
 
     st.logo("assets/logo_blanco.png", size="large", icon_image="assets/icono.png", link=sava.WEB)
     with st.sidebar:
+        if logo:
+            st.html(f"<div class='sb-logo-negocio'><img src='{escape(logo)}' alt='{escape(nombre)}'></div>")
         ciudad = ctx.cfg.get("negocio.ciudad", "")
         st.markdown(f"**{nombre}**  \n" + (f":gray[{ciudad}]" if ciudad else ""))
         st.badge("Plan SAVA Basic", icon=":material/verified:", color="blue")

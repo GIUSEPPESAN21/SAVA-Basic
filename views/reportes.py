@@ -7,11 +7,12 @@ import plotly.express as px
 import streamlit as st
 
 from core import analisis, reporte_pdf, schema
+from core.paleta import Paleta
 from core.timeutil import hora_colombiana, local_date, now_utc
-from views.contexto import Ctx, con_pesos, cop, pedido
+from views.contexto import Ctx, cop, pedido
+from views.tarjetas import fila_vendido, filas, registros
 from views.ui import encabezado, vitrina_stock
 
-_AZUL = "#8C3A5E"
 _CFG = {"displayModeBar": False}
 
 
@@ -30,15 +31,15 @@ def _rango(hoy: date) -> tuple[date, date] | None:
     return hoy - timedelta(days=6), hoy
 
 
-def _barras(df, x, y, titulo, horizontal=False):
+def _barras(paleta: Paleta, df, x, y, titulo, horizontal=False):
     fig = px.bar(df, x=y if horizontal else x, y=x if horizontal else y, orientation="h" if horizontal else "v",
-                 title=titulo, color_discrete_sequence=[_AZUL])
-    fig.update_layout(margin=dict(l=10, r=10, t=52, b=10), height=360, font=dict(size=15, family="Inter", color="#2B1620"),
+                 title=titulo, color_discrete_sequence=[paleta.primario])
+    fig.update_layout(margin=dict(l=10, r=10, t=52, b=10), height=360, font=dict(size=15, family="Inter", color=paleta.tinta),
                       xaxis_title=None, yaxis_title=None, separators=",.", paper_bgcolor="#FFFFFF",
                       plot_bgcolor="#FFFFFF", bargap=.28, title=dict(font=dict(size=18, weight=700), x=.02),
-                      hoverlabel=dict(bgcolor="#2B1620", font=dict(color="#FFFFFF", family="Inter")))
-    fig.update_xaxes(gridcolor="#F1E8E3", zeroline=False)
-    fig.update_yaxes(gridcolor="#F1E8E3", zeroline=False)
+                      hoverlabel=dict(bgcolor=paleta.tinta, font=dict(color="#FFFFFF", family="Inter")))
+    fig.update_xaxes(gridcolor=paleta.linea, zeroline=False)
+    fig.update_yaxes(gridcolor=paleta.linea, zeroline=False)
     fig.update_traces(marker_cornerradius=6)
     eje = fig.update_xaxes if horizontal else fig.update_yaxes
     eje(tickprefix="$ ", tickformat=",d")
@@ -88,21 +89,20 @@ def render(ctx: Ctx) -> None:
         return
 
     dias, horas, cats, top, medios = r["dias"], r["horas"], r["cats"], r["top"], r["medios"]
+    p = ctx.paleta
     g1, g2 = st.columns(2)
     if len(dias) > 1:
-        g1.plotly_chart(_barras(dias, "fecha_local", "ventas", "Ventas por día"), width="stretch", config=_CFG)
+        g1.plotly_chart(_barras(p, dias, "fecha_local", "ventas", "Ventas por día"), width="stretch", config=_CFG)
     else:
-        g1.plotly_chart(_barras(medios, "medio_pago", "ventas", "Ventas por medio de pago"), width="stretch", config=_CFG)
+        g1.plotly_chart(_barras(p, medios, "medio_pago", "ventas", "Ventas por medio de pago"), width="stretch", config=_CFG)
     horas_txt = horas.assign(hora=horas["hora"].map(lambda h: f"{h:02d}:00"))
-    g2.plotly_chart(_barras(horas_txt, "hora", "ventas", "¿A qué hora se vende más?"), width="stretch", config=_CFG)
+    g2.plotly_chart(_barras(p, horas_txt, "hora", "ventas", "¿A qué hora se vende más?"), width="stretch", config=_CFG)
     g3, g4 = st.columns(2)
-    g3.plotly_chart(_barras(cats, "categoria", "ventas", "Ventas por categoría", horizontal=True), width="stretch", config=_CFG)
-    g4.plotly_chart(_barras(top, "nombre", "ventas", "Productos más vendidos", horizontal=True), width="stretch", config=_CFG)
+    g3.plotly_chart(_barras(p, cats, "categoria", "ventas", "Ventas por categoría", horizontal=True), width="stretch", config=_CFG)
+    g4.plotly_chart(_barras(p, top, "nombre", "ventas", "Productos más vendidos", horizontal=True), width="stretch", config=_CFG)
 
     st.subheader("Productos más vendidos", anchor=False)
-    st.dataframe(con_pesos(top, "ventas", "utilidad"), hide_index=True, width="stretch",
-                 column_config={"sku": "Código", "nombre": "Producto", "unidades": "Unidades", "ventas": "Ventas",
-                                "utilidad": "Utilidad"})
+    filas(list(enumerate(registros(top), 1)), lambda x: fila_vendido(x[1], cop, x[0]))
 
     ped = pedido(ctx)
     resumen = analisis.resumen_local(k, top, horas, ped, desde, hasta)
@@ -115,7 +115,7 @@ def render(ctx: Ctx) -> None:
     st.download_button(
         "Descargar informe en PDF",
         lambda: reporte_pdf.generar(negocio, desde, hasta, k, top, cats, medios, ped, resumen,
-                                    hora_colombiana(ahora)),
+                                    hora_colombiana(ahora), ctx.paleta),
         f"informe_{desde}_{hasta}.pdf",
         mime="application/pdf",
         type="primary",

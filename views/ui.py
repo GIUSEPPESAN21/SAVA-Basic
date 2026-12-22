@@ -1,7 +1,8 @@
 """Piezas visuales compartidas (solo interfaz, sin lógica de negocio).
 
 Identidad de SAVA Software tomada del sitio oficial: tipografía Inter,
-azul #8C3A5E, tinta #2B1620 y verde WhatsApp #25D366. Todo es HTML/CSS
+azul #2563EB, tinta #0F172A y verde WhatsApp #25D366; o el color acordado
+con el cliente (`core/paleta.py`). Todo es HTML/CSS
 estático y liviano; solo se usan selectores `data-testid` estables de
 Streamlit y clases propias `.sb-*`.
 """
@@ -14,16 +15,18 @@ from pathlib import Path
 
 import streamlit as st
 
+from core import paleta as pal
 from core import sava
-from views import marca
+from views import marca, tarjetas
 
-AZUL = "#8C3A5E"
-AZUL_OSCURO = "#6B2646"
-AZUL_SUAVE = "#E2B97F"
-AZUL_CLARO = "#F8EDF1"
-TINTA = "#2B1620"
-GRIS = "#5E4B54"
-LINEA = "#EADFD8"
+# Los colores son variables: cada negocio trae las suyas (`core/paleta.py`); sin marca propia, el azul de SAVA.
+AZUL = "var(--sb-primario)"
+AZUL_OSCURO = "var(--sb-oscuro)"
+AZUL_SUAVE = "var(--sb-suave)"
+AZUL_CLARO = "var(--sb-claro)"
+TINTA = "var(--sb-tinta)"
+GRIS = "var(--sb-gris)"
+LINEA = "var(--sb-linea)"
 VERDE_WA = "#25D366"
 
 _RAIZ = Path(__file__).resolve().parent.parent / "assets"
@@ -51,7 +54,7 @@ CSS = f"""
 [data-testid='stToolbarActions'], [data-testid='stToolbarActionButton'], [data-testid='stMainMenu'],
 [data-testid='stAppDeployButton'], [data-testid='stDecoration'] {{ display: none !important; }}
 [data-testid='stHeader'] {{ background: transparent; }}
-[data-testid='stMetric'] {{ background: #FFFFFF; box-shadow: 0 1px 2px rgba(43,22,32,.05); }}
+[data-testid='stMetric'] {{ background: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,42,.05); }}
 [data-testid='stMetricLabel'] p {{ font-size: .98rem; color: {GRIS}; font-weight: 500; }}
 [data-testid='stBaseButton-primary'], [data-testid='stBaseButton-secondary'] {{ min-height: 2.8rem; font-weight: 600; }}
 [data-testid='stTextInputRootElement'] input {{ font-size: 1.02rem; }}
@@ -62,14 +65,14 @@ CSS = f"""
 }}
 
 .sb-cabecera {{
-  background: linear-gradient(120deg, {TINTA} 0%, #4A1D33 55%, {AZUL_OSCURO} 100%);
+  background: linear-gradient(120deg, {TINTA} 0%, var(--sb-medio) 55%, {AZUL_OSCURO} 100%);
   color: #FFFFFF; border-radius: 18px; padding: 1.15rem 1.5rem; margin: 0 0 1.3rem 0;
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  box-shadow: 0 8px 24px rgba(107,38,70,.18);
+  box-shadow: 0 8px 24px rgba(15,23,42,.18);
 }}
 .sb-cabecera h1 {{ color: #FFFFFF; font-size: 1.95rem; margin: 0; padding: 0; line-height: 1.15; font-weight: 800;
   letter-spacing: -.01em; }}
-.sb-cabecera .sb-sub {{ color: #F0D5E0; font-size: 1rem; margin-top: .3rem; }}
+.sb-cabecera .sb-sub {{ color: var(--sb-sobre-oscuro); font-size: 1rem; margin-top: .3rem; }}
 .sb-cabecera .sb-der {{ display: flex; align-items: center; gap: .9rem; }}
 .sb-cabecera .sb-chip {{
   border: 1px solid rgba(255,255,255,.35); color: #FFFFFF; background: rgba(255,255,255,.08);
@@ -98,7 +101,7 @@ CSS = f"""
 
 .sb-tarjeta {{
   background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 16px; padding: 1.1rem 1.2rem; height: 100%;
-  box-shadow: 0 1px 3px rgba(43,22,32,.05);
+  box-shadow: 0 1px 3px rgba(15,23,42,.05);
 }}
 .sb-tarjeta h3 {{ margin: 0 0 .15rem 0; font-size: 1.2rem; color: {TINTA}; font-weight: 700; }}
 .sb-tarjeta .sb-etq {{ color: {AZUL}; font-weight: 600; font-size: .9rem; text-transform: uppercase;
@@ -109,16 +112,16 @@ CSS = f"""
 .sb-tarjeta.sb-actual {{ border: 2px solid {AZUL}; background: {AZUL_CLARO}; }}
 
 .sb-hero {{
-  background: linear-gradient(135deg, {TINTA} 0%, #4A1D33 60%, {AZUL_OSCURO} 100%); color: #FFFFFF;
-  border-radius: 22px; padding: 2rem 2.1rem; box-shadow: 0 12px 32px rgba(107,38,70,.22);
+  background: linear-gradient(135deg, {TINTA} 0%, var(--sb-medio) 60%, {AZUL_OSCURO} 100%); color: #FFFFFF;
+  border-radius: 22px; padding: 2rem 2.1rem; box-shadow: 0 12px 32px rgba(15,23,42,.22);
 }}
 .sb-hero img.sb-logo {{ height: 54px; width: auto; }}
 .sb-hero h1 {{ color: #FFFFFF; font-size: 2.3rem; line-height: 1.1; margin: 1.1rem 0 .4rem 0; font-weight: 800; }}
 .sb-hero .sb-acento {{ color: {AZUL_SUAVE}; }}
-.sb-hero p {{ color: #F3DCE6; font-size: 1.05rem; margin: .3rem 0; }}
+.sb-hero p {{ color: var(--sb-sobre-oscuro); font-size: 1.05rem; margin: .3rem 0; }}
 .sb-hero ul {{ color: #FFFFFF; margin: .9rem 0 0 0; padding-left: 1.2rem; }}
 .sb-hero li {{ margin: .25rem 0; }}
-.sb-hero .sb-firma {{ margin-top: 1.2rem; color: #D9B5C6; font-size: .92rem; }}
+.sb-hero .sb-firma {{ margin-top: 1.2rem; color: var(--sb-sobre-oscuro); font-size: .92rem; }}
 
 .sb-clientes {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .9rem; }}
 @media (min-width: 900px) {{ .sb-clientes {{ grid-template-columns: repeat(3, 1fr); }} }}
@@ -140,20 +143,19 @@ a.sb-cliente:hover {{ border-color: {AZUL}; }}
 @keyframes sb-entrada {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
 [data-testid='stMainBlockContainer'] > div {{ animation: sb-entrada .35s ease-out both; }}
 [data-testid='stMetric'] {{
-  border-radius: 16px; box-shadow: inset 4px 0 0 {AZUL}, 0 1px 2px rgba(43,22,32,.05);
+  border-radius: 16px; box-shadow: inset 4px 0 0 {AZUL}, 0 1px 2px rgba(15,23,42,.05);
   transition: transform .15s ease, box-shadow .15s ease;
 }}
 [data-testid='stMetric']:hover {{ transform: translateY(-2px);
-  box-shadow: inset 4px 0 0 {AZUL}, 0 10px 24px rgba(43,22,32,.08); }}
+  box-shadow: inset 4px 0 0 {AZUL}, 0 10px 24px rgba(15,23,42,.08); }}
 [data-testid='stMetricValue'] {{ color: {TINTA}; letter-spacing: -.01em; }}
 [data-testid='stHeading'] h2, [data-testid='stHeading'] h3 {{ letter-spacing: -.01em; }}
-[data-testid='stDataFrame'] {{ border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(43,22,32,.06); }}
 [data-testid='stPlotlyChart'] {{
   background: #FFFFFF; border: 1px solid {LINEA}; border-radius: 16px; overflow: hidden;
-  box-shadow: 0 1px 3px rgba(43,22,32,.05);
+  box-shadow: 0 1px 3px rgba(15,23,42,.05);
 }}
 [data-testid='stExpander'] details {{ background: #FFFFFF; border-radius: 14px; }}
-[data-testid='stForm'] {{ background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 3px rgba(43,22,32,.05); }}
+[data-testid='stForm'] {{ background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }}
 /* Pestañas como píldoras. */
 [data-testid='stTab'] p {{ font-size: .95rem; }}
 [data-testid='stTabs'] [role='tablist'] {{ gap: .35rem; flex-wrap: wrap; border-bottom: none; }}
@@ -174,17 +176,19 @@ a.sb-cliente:hover {{ border-color: {AZUL}; }}
 [class*='st-key-tarjeta_'] {{
   background: #FFFFFF; border-radius: 16px !important; transition: transform .15s ease, box-shadow .15s ease;
 }}
-[class*='st-key-tarjeta_']:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(140,58,94,.12); }}
+[class*='st-key-tarjeta_']:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15,23,42,.12); }}
 .sb-precio {{ font-size: 1.35rem; font-weight: 800; color: {TINTA}; letter-spacing: -.01em; }}
 /* Acceso. */
 .st-key-sb_login {{
   background: #FFFFFF; border-radius: 22px !important; padding: 1.4rem 1.5rem;
-  box-shadow: 0 12px 32px rgba(43,22,32,.08);
+  box-shadow: 0 12px 32px rgba(15,23,42,.08);
 }}
 .sb-sello {{
   display: inline-flex; align-items: center; gap: .4rem; background: {AZUL_CLARO}; color: {AZUL_OSCURO};
   border-radius: 999px; padding: .25rem .8rem; font-size: .85rem; font-weight: 700; letter-spacing: .02em;
 }}
+.sb-logo-negocio {{ background: #FFFFFF; border-radius: 14px; padding: .7rem; text-align: center; margin-bottom: .3rem; }}
+.sb-logo-negocio img {{ max-width: 100%; max-height: 90px; width: auto; }}
 .sb-hero li::marker {{ color: {AZUL_SUAVE}; }}
 @media (max-width: 640px) {{
   .sb-cabecera {{ padding: .9rem 1.1rem; }}
@@ -209,8 +213,43 @@ def imagen_b64(nombre: str) -> str:
     return f"data:{tipo};base64,{base64.b64encode(ruta.read_bytes()).decode('ascii')}"
 
 
-def estilos() -> None:
-    st.html(CSS + marca.CSS)
+# Piezas propias de Streamlit: su color sale de config.toml (azul SAVA), igual para toda la app. Aquí toman el del
+# negocio que está abierto, sin tocar la configuración que comparten todos.
+_NATIVAS = """<style>
+[data-testid='stApp'] { background: var(--sb-fondo); }
+[data-testid='stSidebar'] { background: var(--sb-tinta); }
+[data-testid='stMain'] [data-testid^='stBaseButton-primary'], [role='dialog'] [data-testid^='stBaseButton-primary'] {
+  background: var(--sb-primario); border-color: var(--sb-primario); color: #FFFFFF; }
+[data-testid='stMain'] [data-testid^='stBaseButton-primary']:hover,
+[role='dialog'] [data-testid^='stBaseButton-primary']:hover {
+  background: var(--sb-oscuro); border-color: var(--sb-oscuro); }
+[data-testid^='stBaseButton-primary']:disabled { opacity: .45; }
+[data-testid='stMain'] [data-testid='stBaseButton-secondary']:hover {
+  border-color: var(--sb-primario); color: var(--sb-primario); }
+[data-testid='stTab'] .react-aria-SelectionIndicator { background: transparent !important; }
+[data-testid='stButtonGroup'] button[data-selected='true'] {
+  background: var(--sb-claro) !important; border-color: var(--sb-primario) !important; color: var(--sb-oscuro) !important; }
+[data-testid='stButtonGroup'] button[data-selected='true'] * { color: var(--sb-oscuro) !important; }
+[data-testid='stMain'] [data-testid='stTextInputRootElement'], [data-testid='stMain'] [data-testid='stDateInputField'],
+[data-testid='stMain'] [data-testid='stMultiSelect'] [role='group'],
+[data-testid='stMain'] [data-testid='stSelectbox'] [role='group'] { background: var(--sb-claro); }
+[data-testid='stMultiSelectTagsContainer'] [data-tag] { background: var(--sb-primario); color: #FFFFFF; }
+/* Las cifras se leen completas: se achican antes que cortarse con puntos suspensivos. */
+[data-testid='stMetricValue'] { font-size: clamp(1.15rem, 1.75vw, 1.85rem); }
+[data-testid='stMetricValue'] * { white-space: normal; overflow: visible; }
+[data-testid='stMetricLabel'] { height: auto !important; min-height: 0; }
+[data-testid='stMetricLabel'] div, [data-testid='stMetricLabel'] p { white-space: normal !important; overflow: visible !important; }
+[data-testid='stMain'] input[type='checkbox'], [data-testid='stMain'] input[type='radio'] {
+  accent-color: var(--sb-primario); }
+[data-testid='stMain'] [data-testid='stMarkdownContainer'] a:not([class]) { color: var(--sb-oscuro); }
+/* En el celular el logo del menú cerrado queda arriba: el encabezado baja para no taparse. */
+@media (max-width: 768px) { [data-testid='stMainBlockContainer'] { padding-top: 4.2rem; } }
+</style>"""
+
+
+def estilos(paleta: pal.Paleta = pal.SAVA) -> None:
+    """Hojas de estilo con los colores del negocio. Va antes de cualquier otra cosa en pantalla."""
+    st.html(f"<style>{paleta.css()}</style>" + CSS + _NATIVAS + tarjetas.CSS + marca.CSS)
 
 
 def encabezado(titulo: str, subtitulo: str = "", etiqueta: str = "") -> None:

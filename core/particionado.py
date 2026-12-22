@@ -24,12 +24,16 @@ import requests
 
 from core import schema
 from core.storage import (
+    _REINTENTOS_GUARDADO,
     GITHUB_API,
     BaseNoDisponibleError,
     ConflictoError,
     GitHubBackend,
+    comprobar_repo,
+    error_http,
     escribir_libro,
     leer_libro,
+    pausa_reintento,
 )
 
 HOJAS_CATALOGO = (schema.PRODUCTOS, schema.CONFIG)
@@ -121,11 +125,10 @@ class ArchivosGitHub:
         except requests.RequestException as exc:
             raise BaseNoDisponibleError(f"Sin conexión con GitHub: {exc}") from exc
         if r.status_code == 404:
+            comprobar_repo(self._http, self._repo, self._cabeceras)
             return {}
-        if r.status_code in (401, 403):
-            raise BaseNoDisponibleError("GitHub rechazó el token (401/403). Revise GITHUB_TOKEN y sus permisos.")
         if r.status_code != 200:
-            raise BaseNoDisponibleError(f"GitHub respondió {r.status_code} al listar {carpeta}.")
+            raise error_http(r, f"listar {carpeta}")
         return {e["path"]: e["sha"] for e in r.json() if e.get("type") == "file"}
 
     def leer(self, ruta: str) -> tuple[bytes | None, str | None]:
@@ -135,21 +138,27 @@ class ArchivosGitHub:
         return self._archivo(ruta).save(data, sha, mensaje)
 
     def borrar(self, ruta: str, sha: str, mensaje: str) -> None:
-        try:
-            r = self._http.delete(
-                f"{GITHUB_API}/repos/{self._repo}/contents/{ruta}",
-                json={"message": mensaje, "sha": sha, "branch": self._rama},
-                headers={**self._cabeceras, "Accept": "application/vnd.github+json"},
-                timeout=_TIMEOUT,
-            )
-        except requests.RequestException as exc:
-            raise BaseNoDisponibleError(f"Sin conexión con GitHub: {exc}") from exc
-        if r.status_code in (409, 422):
-            raise ConflictoError(f"{ruta} cambió en la nube desde la última lectura.")
-        if r.status_code == 404:
-            return
-        if r.status_code != 200:
-            raise BaseNoDisponibleError(f"GitHub respondió {r.status_code} al borrar {ruta}.")
+        for intento in range(_REINTENTOS_GUARDADO):
+            try:
+                r = self._http.delete(
+                    f"{GITHUB_API}/repos/{self._repo}/contents/{ruta}",
+                    json={"message": mensaje, "sha": sha, "branch": self._rama},
+                    headers={**self._cabeceras, "Accept": "application/vnd.github+json"},
+                    timeout=_TIMEOUT,
+                )
+            except requests.RequestException as exc:
+                raise BaseNoDisponibleError(f"Sin conexión con GitHub: {exc}") from exc
+            if r.status_code in (200, 404):
+                return
+            if r.status_code not in (409, 422):
+                raise error_http(r, f"borrar {ruta}")
+            actual = self._archivo(ruta).sha_en_nube()
+            if actual is None:
+                return
+            if actual != sha:
+                raise ConflictoError(f"{ruta} cambió en la nube desde la última lectura.")
+            pausa_reintento(intento)  # otro negocio guardaba a la vez en el mismo repositorio
+        raise BaseNoDisponibleError("El repositorio de datos está ocupado; el guardado se reintenta solo.")
 
 
 # ------------------------------------------------------------------ partición
@@ -231,8 +240,9 @@ class BackendParticionado:
             tablas = {h: [] for h in schema.SHEET_NAMES}
             for ruta in sorted(rutas):
                 data, sha = self._archivos.leer(ruta)
-                if data is None:
-                    continue
+                if data is None:  # seguir sin ese mes mostraría ventas y existencias falsas
+                    raise BaseNoDisponibleError(f"No se pudo leer {ruta}. No se abrió la base para no mostrarla "
+                                                "incompleta. Reintente en un momento.")
                 libro = leer_libro(data)
                 parte = self._recortar(libro, self._parte(ruta))
                 self._estado[ruta] = (sha, huella(parte))
