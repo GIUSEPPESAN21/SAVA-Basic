@@ -233,6 +233,12 @@ _NATIVAS = """<style>
 [data-testid='stMain'] [data-testid='stTextInputRootElement'], [data-testid='stMain'] [data-testid='stDateInputField'],
 [data-testid='stMain'] [data-testid='stMultiSelect'] [role='group'],
 [data-testid='stMain'] [data-testid='stSelectbox'] [role='group'] { background: var(--sb-claro); }
+[data-testid='stMultiSelectTagsContainer'] [data-tag] { background: var(--sb-primario); color: #FFFFFF; }
+/* Las cifras se leen completas: se achican antes que cortarse con puntos suspensivos. */
+[data-testid='stMetricValue'] { font-size: clamp(1.15rem, 1.75vw, 1.85rem); }
+[data-testid='stMetricValue'] * { white-space: normal; overflow: visible; }
+[data-testid='stMetricLabel'] { height: auto !important; min-height: 0; }
+[data-testid='stMetricLabel'] div, [data-testid='stMetricLabel'] p { white-space: normal !important; overflow: visible !important; }
 [data-testid='stMain'] input[type='checkbox'], [data-testid='stMain'] input[type='radio'] {
   accent-color: var(--sb-primario); }
 [data-testid='stMain'] [data-testid='stMarkdownContainer'] a:not([class]) { color: var(--sb-oscuro); }
