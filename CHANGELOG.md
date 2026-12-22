@@ -1,5 +1,9 @@
 # Cambios
 
+## Colores y tarjeta de SAVA · 2026-12-22
+- Colores de SAVA: grafito y un solo azul oscuro (#1D4ED8), sin azules claros. Los colores y el logo de cada negocio no cambian.
+- Tarjeta de SAVA nueva: colibrí, nombre, lema, WhatsApp e Instagram, con una franja del color del negocio.
+
 ## 0.7.0 · 2026-12-22
 - **Datos:** con varios negocios en el mismo repositorio, GitHub rechaza los guardados que chocan (409). Ahora se
   reintentan sin pisar nada; un token vencido, un repositorio que no se ve o un mes ilegible se avisan en vez de abrir
