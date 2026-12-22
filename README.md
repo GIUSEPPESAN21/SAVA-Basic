@@ -73,7 +73,7 @@ Despliegue y token: ver [DEPLOY.md](DEPLOY.md). Uso diario: ver [MANUAL_USUARIO.
 
 ## SAVA Software
 
-**SAVA Software** · SAVA lleva la tecnología a tu negocio para hacerlo crecer · Buga, Tuluá y Cali (Valle del Cauca, Colombia).
+**SAVA Software** · SAVA Lleva La Tecnología A Tu Negocio Para Hacerlo Crecer · Buga, Tuluá y Cali (Valle del Cauca, Colombia).
 Fundador y CEO: **Joseph Javier Sánchez Acuña**.
 
 - WhatsApp y soporte: [+57 322 207 4527](https://wa.me/573222074527)
