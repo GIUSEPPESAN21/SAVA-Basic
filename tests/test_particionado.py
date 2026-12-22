@@ -239,6 +239,8 @@ class _Sesion:
         self.resp, self.llamadas = resp, []
 
     def _responder(self, metodo, url, **kw):
+        if metodo == "GET" and url.endswith("/repos/u/datos"):  # ¿el token ve el repositorio?
+            return _Resp(200)
         self.llamadas.append((metodo, url, kw))
         if isinstance(self.resp, Exception):
             raise self.resp
@@ -278,9 +280,11 @@ def test_github_borrar():
     assert url.endswith("/contents/negocios/ana/operacion/2026-11.xlsx")
     assert kw["json"] == {"message": "limpia", "sha": "sha1", "branch": "main"}
     _gh(_Resp(404))[0].borrar("x", "s", "m")  # ya no estaba: no es un error
-    for codigo in (409, 422):
+    for codigo in (409, 422):  # choque y el archivo tiene otro sha: conflicto de verdad
+        gh, ses = _gh(_Resp(codigo))
+        ses.get = lambda url, **kw: _Resp(200, {"sha": "otro"})
         with pytest.raises(ConflictoError):
-            _gh(_Resp(codigo))[0].borrar("x", "s", "m")
+            gh.borrar("x", "s", "m")
     with pytest.raises(BaseNoDisponibleError):
         _gh(_Resp(500))[0].borrar("x", "s", "m")
     import requests

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from core import config, demo, sava
+from core import config, demo, sava, schema
 from core.timeutil import BOGOTA, now_utc
 from views.contexto import Ctx, ejecutar
 from views.ui import boton_whatsapp, encabezado, imagen_b64
@@ -60,12 +60,16 @@ def render(ctx: Ctx) -> None:
         st.info("La base tiene datos de demostración: catálogo genérico, precios de ejemplo y 30 días de ventas "
                 "simuladas.")
     with st.expander("Opciones de demostración"):
-        st.markdown("**Cargar datos de demostración** reemplaza TODA la base con un catálogo de ejemplo y ventas "
-                    "simuladas.")
-        ok_demo = st.checkbox("Entiendo que se reemplaza toda la base", key="ok_demo")
-        if st.button("Cargar datos de demostración", disabled=not ok_demo):
-            if ejecutar(lambda: demo.cargar_demo(ctx.store, perfil=ctx.perfil) or True, "Demostración cargada"):
-                st.rerun()
+        if tiene_datos_reales(ctx):
+            st.info("Este negocio ya tiene ventas reales: los datos de demostración no se pueden cargar encima.",
+                    icon=":material/shield:")
+        else:
+            st.markdown("**Cargar datos de demostración** reemplaza TODA la base con un catálogo de ejemplo y "
+                        "ventas simuladas.")
+            ok_demo = st.checkbox("Entiendo que se reemplaza toda la base", key="ok_demo")
+            if st.button("Cargar datos de demostración", disabled=not ok_demo):
+                if ejecutar(lambda: demo.cargar_demo(ctx.store, perfil=ctx.perfil) or True, "Demostración cargada"):
+                    st.rerun()
         if not ctx.demo_publica:
             _empezar_en_limpio(ctx)
 
@@ -74,16 +78,21 @@ def render(ctx: Ctx) -> None:
         izq, der = st.columns([1, 2.2], vertical_alignment="center")
         izq.html(f"<img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software' style='width:100%;max-width:220px'>")
         der.markdown(
-            f"**{sava.PRODUCTO}** · plan estándar de **{sava.EMPRESA}**, igual para todos los negocios.  \n"
+            f"**{sava.PRODUCTO}** · plan estándar de **{sava.EMPRESA}**: las mismas funciones para todos, con el color y el "
+            "logo de su negocio.  \n"
             "Incluye: venta con lector de código de barras, inventario con alertas de stock mínimo y pedido "
             "sugerido, historial y anulación de ventas, cuadre de caja, reportes con informe en PDF y un acceso "
             "con clave.  \n"
-            "¿Necesita su marca, campos a la medida, usuarios por rol o resumen con IA? Eso es **SAVA Stock**. "
+            "¿Necesita campos a la medida, centro de inventario o resumen con IA? Eso es **SAVA Stock**. "
             "Vea los planes en **Conozca SAVA**.  \n"
             f"{sava.NOTA_DIAN}"
         )
         boton_whatsapp(f"Soporte por WhatsApp · {sava.TELEFONO}",
                        sava.enlace_soporte(ctx.cfg.get("negocio.nombre", ""), "Ajustes"))
+
+
+def tiene_datos_reales(ctx: Ctx) -> bool:
+    return not ctx.es_demo and not ctx.store.tabla(schema.VENTAS).empty
 
 
 def _empezar_en_limpio(ctx: Ctx) -> None:
@@ -92,6 +101,12 @@ def _empezar_en_limpio(ctx: Ctx) -> None:
                 "Puede conservar el catálogo (queda con stock en cero) o borrarlo también.")
     conservar = st.toggle("Conservar el catálogo de productos", value=False)
     ok_real = st.checkbox("Entiendo que esto borra las ventas y el stock", key="ok_real")
+    if tiene_datos_reales(ctx):  # con ventas de verdad no basta una casilla
+        nombre = ctx.cfg.get("negocio.nombre", "")
+        st.warning("Este negocio tiene ventas reales. Descargue primero el respaldo y escriba el nombre del negocio "
+                   "para confirmar.", icon=":material/warning:")
+        escrito = st.text_input(f"Escriba «{nombre}»", key="ok_nombre")
+        ok_real = ok_real and escrito.strip().lower() == nombre.strip().lower()
     if st.button("Empezar con datos reales", type="primary", disabled=not ok_real):
         if ejecutar(lambda: demo.empezar_en_limpio(ctx.store, conservar) or True, "Listo para operar"):
             st.rerun()

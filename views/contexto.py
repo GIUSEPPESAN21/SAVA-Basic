@@ -1,16 +1,18 @@
 """Conexión con la base y utilidades compartidas por las pantallas (solo interfaz)."""
 from __future__ import annotations
 
+import base64
+import secrets
 import threading
 from dataclasses import dataclass
 
 import streamlit as st
 
-from core import auth, demo, sava, schema, tenants
+from core import auth, demo, logo, paleta, sava, schema, tenants
 from core import config as cfg_mod
 from core.inventario import pedido_sugerido, stock_por_sku, tabla_inventario
 from core.money import format_cop
-from core.particionado import ArchivosGitHub, BackendParticionado
+from core.particionado import Archivos, ArchivosGitHub, ArchivosMemoria, BackendParticionado
 from core.storage import BaseNoDisponibleError, ConflictoError, GitHubBackend, MemoryBackend, Store
 from core.timeutil import hora_colombiana, local_date, now_utc, parse_iso_utc
 
@@ -23,6 +25,11 @@ class Ctx:
     demo_publica: bool = False
     perfil: str = demo.PERFIL_GENERAL
     negocio: tenants.Negocio | None = None  # None = el negocio principal de la app (sin `?n=`)
+
+    @property
+    def paleta(self) -> paleta.Paleta:
+        """Colores del negocio (los de SAVA si no tiene marca propia)."""
+        return self.negocio.paleta if self.negocio else tenants.paleta_de_perfil(self.perfil)
 
     @property
     def es_demo(self) -> bool:
@@ -41,7 +48,8 @@ def secreto(nombre: str, defecto: str = "") -> str:
 
 
 def es_demo_publica() -> bool:
-    """`DEMO_PUBLICA = "si"` en los secrets: demo de SAVA para posibles clientes (clave visible, ajustes bloqueados)."""
+    """`DEMO_PUBLICA = "si"` en los secrets: demo de SAVA para posibles clientes (Ajustes bloqueados, se renueva
+    cada día). La clave NUNCA se muestra en pantalla: la escribe quien hace la demostración."""
     return _secreto("DEMO_PUBLICA").strip().lower() in ("si", "sí", "true", "1")
 
 
@@ -97,6 +105,66 @@ def _directorio(repo: str, rama: str) -> tenants.Directorio:
 def directorio() -> tenants.Directorio:
     nube = hay_nube()
     return _directorio(_secreto("GITHUB_REPO") if nube else "", _secreto("GITHUB_BRANCH", "main"))
+
+
+@st.cache_resource(show_spinner=False)
+def _archivos(repo: str, rama: str) -> Archivos:
+    return ArchivosGitHub(repo, _secreto("GITHUB_TOKEN"), rama) if repo else ArchivosMemoria()
+
+
+def _archivos_de_datos() -> Archivos:
+    return _archivos(_secreto("GITHUB_REPO") if hay_nube() else "", _secreto("GITHUB_BRANCH", "main"))
+
+
+@st.cache_resource(show_spinner=False, max_entries=32)
+def _logo_uri(repo: str, ruta: str, version: str) -> str:
+    data, _ = _archivos_de_datos().leer(ruta)
+    return f"data:image/png;base64,{base64.b64encode(data).decode('ascii')}" if data else ""
+
+
+def logo_de(negocio: tenants.Negocio | None) -> str:
+    """Logo del negocio como data URI (vacío si no tiene). Un logo que no carga nunca impide entrar."""
+    if negocio is None or not negocio.logo:
+        return ""
+    try:
+        return _logo_uri(_secreto("GITHUB_REPO"), negocio.ruta_logo, negocio.logo)
+    except (BaseNoDisponibleError, ConflictoError):
+        return ""
+
+
+def guardar_logo(slug: str, data: bytes) -> tenants.Negocio:
+    """Guarda el logo en la carpeta privada del negocio y lo anota en el registro."""
+    png = logo.preparar(data)
+    archivos, ruta = _archivos_de_datos(), tenants.Negocio(slug, slug).ruta_logo
+    _, sha = archivos.leer(ruta)
+    archivos.escribir(ruta, png, sha, f"Logo de {slug}")
+    return directorio().personalizar(slug, logo=logo.version(png))
+
+
+def navegador() -> str:
+    """Identificador al azar de esta pestaña (solo para contar intentos de clave)."""
+    return st.session_state.setdefault("_navegador", secrets.token_hex(8))
+
+
+# ------------------------------------------------------------------ sesión
+def abrir_sesion(slug: str, configurada: str) -> None:
+    st.session_state["autenticado"] = slug or "_"
+    st.session_state["_clave_vigente"] = auth.huella_clave(configurada)
+    st.session_state["_ultimo_uso"] = now_utc()
+
+
+def sesion_abierta(slug: str, configurada: str) -> bool:
+    """¿Sigue adentro? No, si es otro negocio, si cambiaron la clave o si pasó mucho rato sin uso."""
+    if st.session_state.get("autenticado") != (slug or "_"):
+        return False
+    ahora = now_utc()
+    if (st.session_state.get("_clave_vigente") != auth.huella_clave(configurada)
+            or auth.sesion_vencida(st.session_state.get("_ultimo_uso"), ahora)):
+        for k in ("autenticado", "master_ok", "ver_admin"):
+            st.session_state.pop(k, None)
+        return False
+    st.session_state["_ultimo_uso"] = ahora
+    return True
 
 
 def slug_solicitado() -> str:
@@ -187,15 +255,6 @@ def ejecutar(accion, exito: str | None = None):
 
 def cop(v: int) -> str:
     return format_cop(int(v))
-
-
-def con_pesos(df, *columnas: str):
-    """Copia para mostrar con los pesos en formato colombiano ($ 1.250.000)."""
-    out = df.copy()
-    for c in columnas:
-        if c in out.columns:
-            out[c] = out[c].map(lambda v, c=c: "—" if c == "precio_paquete" and int(v) == 0 else format_cop(int(v)))
-    return out
 
 
 def productos_activos(ctx: Ctx):

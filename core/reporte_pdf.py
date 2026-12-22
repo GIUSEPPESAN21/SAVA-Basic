@@ -10,10 +10,8 @@ from fpdf import FPDF
 from core import sava
 from core.analisis import Kpis
 from core.money import format_cop
+from core.paleta import SAVA, Paleta, rgb
 
-AZUL = (140, 58, 94)  # ciruela #8C3A5E (demo perfumería)
-TINTA = (43, 22, 32)  # #2B1620
-GRIS = (94, 75, 84)  # #5E4B54
 LOGO = Path(__file__).resolve().parent.parent / "assets" / "logo_oscuro.png"
 
 
@@ -24,9 +22,10 @@ def _t(texto: object) -> str:
 
 
 class _PDF(FPDF):
-    def __init__(self, negocio: str) -> None:
+    def __init__(self, negocio: str, paleta: Paleta = SAVA) -> None:
         super().__init__(orientation="P", unit="mm", format="Letter")
         self.negocio = negocio
+        self.primario, self.tinta, self.gris = rgb(paleta.primario), rgb(paleta.tinta), rgb(paleta.gris)
         self.set_auto_page_break(auto=True, margin=15)
 
     def header(self) -> None:
@@ -34,17 +33,17 @@ class _PDF(FPDF):
             # Logo de SAVA arriba a la derecha (1000×373 px → 30×11,2 mm).
             self.image(str(LOGO), x=self.w - self.r_margin - 30, y=8, w=30)
         self.set_font("Helvetica", "B", 15)
-        self.set_text_color(*TINTA)
+        self.set_text_color(*self.tinta)
         self.cell(self.w - self.l_margin - self.r_margin - 34, 8, _t(self.negocio), new_x="LMARGIN", new_y="NEXT")
         self.ln(2)
-        self.set_draw_color(*AZUL)
+        self.set_draw_color(*self.primario)
         self.line(self.l_margin, self.get_y(), self.w - self.r_margin, self.get_y())
         self.ln(3)
 
     def footer(self) -> None:
         self.set_y(-12)
         self.set_font("Helvetica", "", 8)
-        self.set_text_color(*GRIS)
+        self.set_text_color(*self.gris)
         self.cell(0, 5, _t(f"{sava.EMPRESA} · {sava.LEMA} · WhatsApp {sava.TELEFONO} · "
                            f"{sava.WEB.removeprefix('https://')} · página {self.page_no()}"), align="C")
 
@@ -52,7 +51,7 @@ class _PDF(FPDF):
 def _titulo(pdf: _PDF, texto: str) -> None:
     pdf.ln(2)
     pdf.set_font("Helvetica", "B", 12)
-    pdf.set_text_color(*AZUL)
+    pdf.set_text_color(*pdf.primario)
     pdf.cell(0, 7, _t(texto), new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(0, 0, 0)
 
@@ -60,7 +59,7 @@ def _titulo(pdf: _PDF, texto: str) -> None:
 def _tabla(pdf: _PDF, df: pd.DataFrame, columnas: list[tuple[str, str, int, str]]) -> None:
     """columnas: (campo, encabezado, ancho_mm, tipo) con tipo 'txt' | 'int' | 'cop'."""
     pdf.set_font("Helvetica", "B", 9)
-    pdf.set_fill_color(*AZUL)
+    pdf.set_fill_color(*pdf.primario)
     pdf.set_text_color(255, 255, 255)
     for _, enc, ancho, tipo in columnas:
         pdf.cell(ancho, 6, _t(enc), border=0, fill=True, align="L" if tipo == "txt" else "R")
@@ -95,11 +94,12 @@ def generar(
     pedido: pd.DataFrame,
     resumen: str,
     generado_local: str,
+    paleta: Paleta = SAVA,
 ) -> bytes:
-    pdf = _PDF(negocio)
+    pdf = _PDF(negocio, paleta)
     pdf.add_page()
     pdf.set_font("Helvetica", "", 10)
-    pdf.set_text_color(*GRIS)
+    pdf.set_text_color(*pdf.gris)
     pdf.cell(
         0, 6, _t(f"Informe de ventas e inventario · {desde:%d/%m/%Y} a {hasta:%d/%m/%Y} · generado {generado_local}"),
         new_x="LMARGIN", new_y="NEXT",
@@ -141,7 +141,7 @@ def generar(
                          ("costo_estimado", "Costo aprox.", 40, "cop")])
     pdf.ln(4)
     pdf.set_font("Helvetica", "I", 8)
-    pdf.set_text_color(*GRIS)
+    pdf.set_text_color(*pdf.gris)
     pdf.multi_cell(0, 4, _t("Este informe es interno. SAVA no emite factura electrónica DIAN; "
                             "las facturas se emiten con el facturador del negocio. "
                             f"¿Dudas o fallas? Soporte por WhatsApp {sava.TELEFONO}."))

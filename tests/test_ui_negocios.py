@@ -1,11 +1,16 @@
 """La app con varios negocios: enlace ?n=, clave propia, un Excel por negocio y la pantalla Negocios."""
+import io
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
 import streamlit as st
+from PIL import Image
 from streamlit.testing.v1 import AppTest
 
 from core import schema, tenants
+from core.storage import BaseNoDisponibleError
+from core.timeutil import now_utc
 from views import contexto
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
@@ -43,18 +48,32 @@ def test_enlace_desconocido_no_entra_ni_filtra():
     assert not at.text_input  # sin formulario de clave
 
 
-def test_perfumes_demo_existe_sin_crearlo_y_muestra_la_clave_compartida():
-    at = _app("perfumes-demo", APP_PASSWORD="Sava 2026")
-    assert any("Sava 2026" in i.value for i in at.info)  # demo pública: la clave está a la vista
-    for _ in range(6):  # en la demo pública no hay bloqueo: la clave está a la vista
+def _todo_el_texto(at: AppTest) -> str:
+    # Incluye el bloque "event", donde Streamlit pone las hojas de estilo.
+    return " ".join(str(getattr(e, "value", "")) + str(e.proto) for bloque in at._tree.children.values() for e in bloque)
+
+
+@pytest.mark.parametrize("slug", ["perfumes-demo", ""])
+def test_la_portada_nunca_muestra_la_clave(slug):
+    at = _app(slug, APP_PASSWORD="clave-de-prueba", DEMO_PUBLICA="si")
+    assert at.text_input[0].label == "Clave" and "clave-de-prueba" not in _todo_el_texto(at)
+    _entrar(at, "mala")
+    assert any("incorrecta" in e.value for e in at.error) and "clave-de-prueba" not in _todo_el_texto(at)
+
+
+def test_cinco_claves_malas_frenan_ese_navegador_y_no_a_los_demas():
+    at = _app("perfumes-demo", APP_PASSWORD="clave-de-prueba")
+    for _ in range(5):
         _entrar(at, "mala")
-    assert any("incorrecta" in e.value for e in at.error)
-    assert not any("bloqueado" in e.value for e in at.error)
+    assert any("espere" in e.value for e in at.error) and not at.text_input
+    otro = _app("perfumes-demo", APP_PASSWORD="clave-de-prueba")
+    _entrar(otro, "clave-de-prueba")
+    assert otro.session_state["autenticado"] == "perfumes-demo"
 
 
 def test_perfumes_demo_entra_con_la_clave_y_ve_perfumeria():
-    at = _app("perfumes-demo", APP_PASSWORD="Sava 2026")
-    at.text_input[0].input("Sava 2026")
+    at = _app("perfumes-demo", APP_PASSWORD="clave-de-prueba")
+    at.text_input[0].input("clave-de-prueba")
     at.button[0].click()
     at.run()
     assert not at.exception, at.exception
@@ -63,7 +82,7 @@ def test_perfumes_demo_entra_con_la_clave_y_ve_perfumeria():
 
 
 def test_la_clave_del_negocio_principal_no_abre_otro_negocio():
-    at = _app("perfumes-demo", APP_PASSWORD="Sava 2026")
+    at = _app("perfumes-demo", APP_PASSWORD="clave-de-prueba")
     at.session_state["autenticado"] = "_"  # sesión abierta en el negocio principal
     at.run()
     assert at.text_input  # sigue pidiendo clave en perfumes-demo
@@ -121,6 +140,98 @@ def test_crear_negocio_y_entrar_con_su_clave():
     _entrar(app, nueva["clave"])
     assert app.session_state["autenticado"] == "perfumeria-ana"
     # la clave compartida de la app NO abre un negocio con clave propia
-    otra = _app("perfumeria-ana", APP_PASSWORD="Sava 2026")
-    _entrar(otra, "Sava 2026")
+    otra = _app("perfumeria-ana", APP_PASSWORD="clave-de-prueba")
+    _entrar(otra, "clave-de-prueba")
     assert any("incorrecta" in e.value for e in otra.error)
+
+
+# ------------------------------------------------- color, logo, pausa y sesión
+def _crear(slug: str = "ana", **kw):
+    return contexto.directorio().crear("Ana", slug, "general", "clave-de-ana-1", **kw)
+
+
+def _png(ancho: int = 900, alto: int = 300) -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (ancho, alto), "#0F766E").save(buf, "PNG")
+    return buf.getvalue()
+
+
+def test_color_y_logo_propios_en_la_portada():
+    _crear(color="#0f766e")
+    contexto.guardar_logo("ana", _png())
+    texto = _todo_el_texto(_app("ana"))
+    assert "--sb-primario:#0F766E" in texto and "class=\\'sp-logo-negocio" in texto
+    normal = _todo_el_texto(_app(""))
+    assert "--sb-primario:#2563EB" in normal and "class=\\'sp-logo-negocio" not in normal  # Basic sale azul SAVA
+    assert "--sb-primario:#8C3A5E" in _todo_el_texto(_app("perfumes-demo"))
+
+
+def test_negocio_en_pausa_no_deja_entrar_y_conserva_los_datos():
+    negocio, _ = _crear()
+    antes = len(contexto.store_de(negocio).tabla(schema.PRODUCTOS))
+    contexto.directorio().activar("ana", False)
+    at = _app("ana")
+    assert any("en pausa" in i.value for i in at.info) and not at.text_input
+    contexto.directorio().activar("ana", True)
+    assert _app("ana").text_input and len(contexto.store_de(negocio).tabla(schema.PRODUCTOS)) == antes
+
+
+def test_cambiar_la_clave_cierra_las_sesiones_abiertas():
+    _crear()
+    at = _entrar(_app("ana"), "clave-de-ana-1")
+    assert at.session_state["autenticado"] == "ana"
+    contexto.directorio().nueva_clave("ana", "otra-clave-22")
+    at.run()
+    assert [t.label for t in at.text_input] == ["Clave"]
+
+
+def test_sesion_olvidada_pide_la_clave_de_nuevo():
+    _crear()
+    at = _entrar(_app("ana"), "clave-de-ana-1")
+    at.session_state["_ultimo_uso"] = now_utc() - timedelta(hours=11)
+    at.run()
+    assert [t.label for t in at.text_input] == ["Clave"]
+
+
+def test_si_la_nube_falla_lo_dice_y_no_abre_una_base_vacia(monkeypatch):
+    def caida(*_):
+        raise BaseNoDisponibleError("GitHub respondió 500")
+
+    monkeypatch.setattr(contexto, "store_de", caida)
+    at = _app("", APP_PASSWORD="clave-de-prueba")
+    assert any("No se pudo abrir la base" in e.value for e in at.error) and not at.text_input
+
+
+def test_con_ventas_reales_no_se_puede_cargar_la_demo_ni_borrar_con_una_casilla():
+    guion = """
+import streamlit as st
+from core import config, demo, schema
+from core.storage import MemoryBackend, Store
+from views import ajustes
+from views.contexto import Ctx
+if "store" not in st.session_state:
+    s = Store(MemoryBackend())
+    demo.cargar_demo(s)
+    with s.transaction("ya es real") as tx:
+        c = tx.tabla(schema.CONFIG)
+        tx.reemplazar(schema.CONFIG, c[c["clave"] != "demo.activo"])
+    st.session_state["store"] = s
+s = st.session_state["store"]
+ajustes.render(Ctx(store=s, cfg=config.leer(s), en_la_nube=False))
+"""
+    at = AppTest.from_string(guion, default_timeout=90).run()
+    assert not at.exception, at.exception
+    assert not any("demostración" in b.label for b in at.button)
+    borrar = lambda: next(b for b in at.button if b.label == "Empezar con datos reales")  # noqa: E731
+    at.checkbox(key="ok_real").check().run()
+    assert borrar().disabled
+    at.text_input(key="ok_nombre").input("Tienda demo · SAVA Basic").run()
+    assert not borrar().disabled
+
+
+def test_ninguna_pantalla_usa_tablas_tipo_excel():
+    raiz = Path(APP).parent
+    for archivo in [raiz / "app.py", *(raiz / "views").glob("*.py")]:
+        codigo = archivo.read_text(encoding="utf-8")
+        for pieza in ("st.dataframe(", "st.data_editor(", "st.table("):
+            assert pieza not in codigo, f"{archivo.name} usa {pieza}"
