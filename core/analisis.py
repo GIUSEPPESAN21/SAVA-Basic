@@ -6,6 +6,7 @@ from datetime import date
 
 import pandas as pd
 
+from core import kilo
 from core.money import format_cop, format_percent
 
 
@@ -34,6 +35,13 @@ def filtrar(ventas: pd.DataFrame, items: pd.DataFrame, desde: date, hasta: date)
     return v, i
 
 
+def unidades_contables(i: pd.DataFrame) -> pd.Series:
+    """Unidades de cada renglón para los totales: una venta por kilo cuenta como 1 (sus gramos no son unidades)."""
+    if i.empty:
+        return pd.Series(dtype="int64")
+    return i["unidades"].where(i["modo"] != kilo.KG, 1).astype("int64")
+
+
 def kpis(v: pd.DataFrame, i: pd.DataFrame) -> Kpis:
     total = int(v["total"].sum())
     n = len(v)
@@ -43,7 +51,7 @@ def kpis(v: pd.DataFrame, i: pd.DataFrame) -> Kpis:
         ticket_promedio=total // n if n else 0,
         utilidad_bruta=total - int(v["costo_total"].sum()),
         descuentos=int(v["descuento"].sum()),
-        unidades=int(i["unidades"].sum()),
+        unidades=int(unidades_contables(i).sum()),
     )
 
 
@@ -64,9 +72,11 @@ def por_medio(v: pd.DataFrame) -> pd.DataFrame:
 
 def top_productos(i: pd.DataFrame, n: int = 10) -> pd.DataFrame:
     if i.empty:
-        return pd.DataFrame(columns=["sku", "nombre", "unidades", "ventas", "utilidad"])
-    g = i.groupby(["sku", "nombre"], as_index=False).agg(
-        unidades=("unidades", "sum"), ventas=("total_linea", "sum"), costo=("costo_linea", "sum")
+        return pd.DataFrame(columns=["sku", "nombre", "unidades", "ventas", "utilidad", "por_kilo"])
+    # En los productos por kilo `unidades` son gramos; `por_kilo` le dice a la pantalla cómo mostrarlos.
+    g = i.assign(por_kilo=i["modo"] == kilo.KG).groupby(["sku", "nombre"], as_index=False).agg(
+        unidades=("unidades", "sum"), ventas=("total_linea", "sum"), costo=("costo_linea", "sum"),
+        por_kilo=("por_kilo", "any"),
     )
     g["utilidad"] = g["ventas"] - g["costo"]
     return g.drop(columns="costo").sort_values("ventas", ascending=False).head(n).reset_index(drop=True)
@@ -75,7 +85,7 @@ def top_productos(i: pd.DataFrame, n: int = 10) -> pd.DataFrame:
 def por_categoria(i: pd.DataFrame, productos: pd.DataFrame) -> pd.DataFrame:
     if i.empty:
         return pd.DataFrame(columns=["categoria", "ventas", "unidades"])
-    m = i.merge(productos[["sku", "categoria"]], on="sku", how="left")
+    m = i.assign(unidades=unidades_contables(i)).merge(productos[["sku", "categoria"]], on="sku", how="left")
     m["categoria"] = m["categoria"].replace("", "Otros").fillna("Otros")
     return (
         m.groupby("categoria", as_index=False)
@@ -103,7 +113,8 @@ def resumen_local(
     ]
     if not top.empty:
         t = top.iloc[0]
-        lineas.append(f"El producto que más vendió fue {t['nombre']}: {int(t['unidades'])} unidades, "
+        cuanto = kilo.formato_peso(t["unidades"]) if bool(t.get("por_kilo", False)) else f"{int(t['unidades'])} unidades"
+        lineas.append(f"El producto que más vendió fue {t['nombre']}: {cuanto}, "
                       f"{format_cop(int(t['ventas']))}.")
     if not horas.empty:
         h = horas.sort_values("ventas", ascending=False).iloc[0]

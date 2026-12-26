@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from core import kilo
 from core.money import parse_pesos, round_half_up_pesos
 
 RUTA_CATALOGO_DEMO = Path(__file__).resolve().parent.parent / "data" / "catalogo_demo.csv"
@@ -29,7 +30,11 @@ COLUMNAS_CARGA = [
     "stock_minimo",
     "stock_inicial",
     "codigo_barras",
+    "unidad_venta",
 ]
+# `unidad_venta` es opcional al cargar: las plantillas viejas (sin esa columna) se siguen cargando y todo queda
+# «por unidad». «kg» = se vende por kilo: precio y costo por kilo, stock mínimo y stock inicial en GRAMOS.
+COLUMNA_UNIDAD = "unidad_venta"
 
 # Filas de ejemplo de la plantilla: se ignoran al cargar.
 PREFIJO_EJEMPLO = "EJEMPLO"
@@ -46,6 +51,7 @@ _EJEMPLOS = [
         "stock_minimo": 10,
         "stock_inicial": 40,
         "codigo_barras": "",
+        "unidad_venta": "unidad",
     },
     {
         "categoria": "Bebidas",
@@ -58,6 +64,7 @@ _EJEMPLOS = [
         "stock_minimo": 24,
         "stock_inicial": 48,
         "codigo_barras": "",
+        "unidad_venta": "unidad",
     },
 ]
 
@@ -72,6 +79,7 @@ INSTRUCCIONES = [
     ("stock_minimo", "Cuando el stock llegue a este número, el programa avisa que hay que pedir."),
     ("stock_inicial", "Cuántas unidades hay hoy en el local."),
     ("codigo_barras", "Opcional. Escanéelo o escríbalo para vender con lector."),
+    ("unidad_venta", "unidad (lo normal) o kg si se vende por peso: precio y costo POR KILO; stock en GRAMOS."),
 ]
 
 
@@ -110,7 +118,7 @@ def plantilla_excel() -> bytes:
 
 def validar_carga(df: pd.DataFrame) -> tuple[list[dict], list[str]]:
     """Valida una plantilla llenada. Devuelve (filas válidas, errores por fila)."""
-    faltan = [c for c in COLUMNAS_CARGA if c not in df.columns]
+    faltan = [c for c in COLUMNAS_CARGA if c not in df.columns and c != COLUMNA_UNIDAD]
     if faltan:
         return [], [f"Faltan columnas: {', '.join(faltan)}"]
     filas, errores = [], []
@@ -130,12 +138,16 @@ def validar_carga(df: pd.DataFrame) -> tuple[list[dict], list[str]]:
                 "stock_minimo": parse_pesos(r["stock_minimo"] or 0),
                 "stock_inicial": parse_pesos(r["stock_inicial"] or 0),
                 "codigo_barras": str(r["codigo_barras"]).strip().removesuffix(".0"),
+                "unidad_venta": kilo.unidad_valida(r.get(COLUMNA_UNIDAD, "")),
             }
         except ValueError as exc:
             errores.append(f"Fila {k} ({nombre}): {exc}")
             continue
         if fila["precio_venta"] <= 0:
             errores.append(f"Fila {k} ({nombre}): falta el precio de venta.")
+            continue
+        if fila["unidad_venta"] == kilo.KG and fila["unidades_paquete"] > 1:
+            errores.append(f"Fila {k} ({nombre}): un producto por kilo no se vende por paquete.")
             continue
         if fila["unidades_paquete"] > 1 and fila["precio_paquete"] <= 0:
             errores.append(f"Fila {k} ({nombre}): falta el precio del paquete.")
