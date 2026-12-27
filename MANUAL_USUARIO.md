@@ -1,7 +1,8 @@
 # Manual de uso · SAVA Basic
 
 ## Primer día
-1. Entre con la clave que le entregó SAVA.
+1. Entre con la clave que le entregó SAVA. La sesión queda abierta 12 horas en ese equipo, aunque recargue la página;
+   en un equipo compartido toque **Salir** al terminar.
 2. **Ajustes → Datos del negocio**: escriba el nombre, ciudad, WhatsApp y el mensaje del recibo.
 3. **Inventario → Carga masiva**: descargue la plantilla, escriba un producto por fila (nombre, precio, costo,
    stock mínimo, stock actual y código de barras si tiene) y súbala. También puede crear productos uno a uno en

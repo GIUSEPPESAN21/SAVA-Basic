@@ -26,6 +26,7 @@ from views import (
 from views.avisos import mostrar as mostrar_avisos
 from views.contexto import (
     abrir_sesion,
+    aviso_fin_de_sesion,
     clave_configurada,
     clave_correcta,
     directorio,
@@ -35,6 +36,7 @@ from views.contexto import (
     navegador,
     obtener_ctx,
     perfil_negocio,
+    portada_sesion,
     salir,
     sesion_abierta,
     slug_solicitado,
@@ -63,6 +65,7 @@ def _pantalla_espera(nombre: str, hasta: datetime) -> None:
 
 def _login(nombre: str, slug: str, configurada: str, logo: str) -> None:
     with portada.portada(_LOGO_SAVA_BLANCO, nombre, pie=False, logo_negocio=logo):
+        portada_sesion()  # aviso de por qué se cerró la sesión (si se cerró) y borrar su cookie
         if configurada == "demo" and not hay_nube():  # equipo de desarrollo: sin nube no hay datos que cuidar
             st.info("Modo de prueba sin base en la nube. Clave: **demo**", icon=":material/science:")
         else:
@@ -88,6 +91,8 @@ def _login(nombre: str, slug: str, configurada: str, logo: str) -> None:
                 if limite.bloqueado_hasta(quien, now_utc()) is not None:
                     st.rerun()
                 st.error("Clave incorrecta.")
+        st.caption(f"Al entrar, la sesión queda abierta {auth.SESION_HORAS} horas en este equipo, aunque recargue la "
+                   "página. En un equipo compartido, toque «Salir» al terminar.")
     pie_sava()
 
 
@@ -142,6 +147,7 @@ def main() -> None:
     if not sesion_abierta(slug, configurada):
         _login(nombre, slug, configurada, logo)
         return
+    aviso_fin_de_sesion(ctx)
 
     st.logo("assets/logo_blanco.png", size="large", icon_image="assets/icono.png", link=sava.WEB)
     with st.sidebar:
