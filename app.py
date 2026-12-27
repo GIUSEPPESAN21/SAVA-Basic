@@ -23,6 +23,7 @@ from views import (
     vender,
     ventas,
 )
+from views.avisos import mostrar as mostrar_avisos
 from views.contexto import (
     abrir_sesion,
     clave_configurada,
@@ -195,6 +196,7 @@ def main() -> None:
                        sava.enlace_soporte(nombre, nav.title, f"{type(exc).__name__}: {exc}"))
     soporte_flotante(nombre, nav.title)
     pie_sava()
+    mostrar_avisos()  # «Cambio guardado» de lo que se guardó en esta recarga o justo antes de recargar
 
 
 main()
