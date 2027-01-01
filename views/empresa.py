@@ -36,7 +36,7 @@ def render(ctx: Ctx) -> None:
     with st.container(border=True):
         a, b = st.columns([2, 1], vertical_alignment="center")
         with a:
-            st.subheader("Agende su diagnóstico gratis", anchor=False)
+            st.subheader("Agende su visita gratis", anchor=False)
             st.markdown("30 minutos para entender su negocio y lo que necesita. Gratis y sin compromiso.")
         with b:
-            boton_whatsapp("Quiero mi diagnóstico", sava.enlace_diagnostico())
+            boton_whatsapp("Quiero mi visita gratis", sava.enlace_diagnostico())
