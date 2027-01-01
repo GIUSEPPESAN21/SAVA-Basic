@@ -289,7 +289,7 @@ def pie_sava() -> None:
 
 def sello_sidebar(negocio: str) -> None:
     """Bloque de SAVA al final de la barra lateral: logo, lema, enlace, WhatsApp e Instagram."""
-    st.html(marca.bloque_html(lateral=True, mensaje_wa=sava.mensaje_soporte(negocio)))
+    st.html(marca.bloque_html(lateral=True, oscuro=True, mensaje_wa=sava.mensaje_soporte(negocio)))
 
 
 def tarjeta(titulo: str, etiqueta: str, linea: str, items: tuple[str, ...] | list[str], actual: bool = False) -> str:
