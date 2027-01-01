@@ -45,7 +45,7 @@ def test_enlaces_whatsapp():
     assert unquote(sava.enlace_soporte()).endswith("Qué pasó:")
     assert len(sava.mensaje_soporte(detalle="x" * 1000)) < 400
     assert "SAVA Stock" in unquote(sava.enlace_cotizacion("SAVA Stock"))
-    assert "diagnóstico" in unquote(sava.enlace_diagnostico())
+    assert "visita gratis" in unquote(sava.enlace_diagnostico())
 
 
 def test_demo_lleva_datos_de_sava_y_se_renueva():
