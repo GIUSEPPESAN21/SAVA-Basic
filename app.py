@@ -16,6 +16,7 @@ from views import (
     empresa,
     inicio,
     inventario,
+    marca_cliente,
     negocios,
     portada,
     rendimiento,
@@ -129,11 +130,13 @@ def main() -> None:
         estilos()
         _sin_base(exc)
         return
+    marca_cliente.fijar(None, "")
     estilos(negocio.paleta if negocio else tenants.paleta_de_perfil(perfil_negocio()))
     if slug and negocio is None:
         _no_encontrado()
         return
     if negocio and not negocio.activo:
+        marca_cliente.fijar(negocio, negocio.nombre, logo_de(negocio))
         _en_pausa(negocio.nombre)
         return
     configurada = clave_configurada(negocio)
@@ -142,20 +145,27 @@ def main() -> None:
     except BaseNoDisponibleError as exc:
         _sin_base(exc)
         return
-    nombre = ctx.cfg.get("negocio.nombre") or (negocio.nombre if negocio else "Mi negocio")
+    nombre = marca_cliente.nombre_visible(negocio, ctx.cfg.get("negocio.nombre", ""), ctx.es_demo)
     logo = logo_de(negocio)
+    cliente = marca_cliente.fijar(negocio, nombre, logo)
     if not sesion_abierta(slug, configurada):
         _login(nombre, slug, configurada, logo)
         return
     aviso_fin_de_sesion(ctx)
 
-    st.logo("assets/logo_blanco.png", size="large", icon_image="assets/icono.png", link=sava.WEB)
+    if cliente:
+        st.logo(marca_cliente.logo_menu(cliente, ctx.paleta.oscuro), size="large")
+    else:
+        st.logo("assets/logo_blanco.png", size="large", icon_image="assets/icono.png", link=sava.WEB)
     with st.sidebar:
-        if logo:
-            st.html(f"<div class='sb-logo-negocio'><img src='{escape(logo)}' alt='{escape(nombre)}'></div>")
         ciudad = ctx.cfg.get("negocio.ciudad", "")
-        st.markdown(f"**{nombre}**  \n" + (f":gray[{ciudad}]" if ciudad else ""))
-        st.badge("Plan SAVA Basic", icon=":material/verified:", color="blue")
+        if cliente:
+            st.html(marca_cliente.menu_html(cliente, ciudad))
+        else:
+            if logo:
+                st.html(f"<div class='sb-logo-negocio'><img src='{escape(logo)}' alt='{escape(nombre)}'></div>")
+            st.markdown(f"**{nombre}**  \n" + (f":gray[{ciudad}]" if ciudad else ""))
+            st.badge("Plan SAVA Basic", icon=":material/verified:", color="blue")
         if ctx.es_demo:
             st.warning("Datos de demostración", icon=":material/science:")
         if not ctx.en_la_nube:
@@ -187,10 +197,13 @@ def main() -> None:
         paginas["SAVA Software"].append(
             st.Page(lambda: negocios.render(ctx), title="Negocios", icon=":material/storefront:", url_path="negocios")
         )
+    if cliente:
+        del paginas["SAVA Software"]
     nav = st.navigation(paginas)
     with st.sidebar:
         st.divider()
-        sello_sidebar(nombre)
+        if not cliente:  # en el programa de un cliente, SAVA va solo en la tarjeta del pie
+            sello_sidebar(nombre)
         if st.button("Salir", icon=":material/logout:", width="stretch"):
             salir(ctx)
     try:
