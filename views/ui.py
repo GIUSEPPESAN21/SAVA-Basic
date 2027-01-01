@@ -17,7 +17,7 @@ import streamlit as st
 
 from core import paleta as pal
 from core import sava
-from views import marca, tarjetas
+from views import marca, marca_cliente, tarjetas
 
 # Los colores son variables: cada negocio trae las suyas (`core/paleta.py`); sin marca propia, el azul de SAVA.
 AZUL = "var(--sb-primario)"
@@ -261,9 +261,12 @@ def encabezado(titulo: str, subtitulo: str = "", etiqueta: str = "") -> None:
     """Franja azul SAVA con el colibrí: título de la pantalla, subtítulo y una etiqueta opcional."""
     sub = f"<div class='sb-sub'>{escape(subtitulo)}</div>" if subtitulo else ""
     chip = f"<div class='sb-chip'>{escape(etiqueta)}</div>" if etiqueta else ""
+    cliente = marca_cliente.actual()
+    insignia = (marca_cliente.insignia(cliente) if cliente.logo else "") if cliente else (
+        f"<img src='{imagen_b64('colibri_blanco.png')}' alt='SAVA'>")
     st.html(
         f"<div class='sb-cabecera'><div><h1>{escape(titulo)}</h1>{sub}</div>"
-        f"<div class='sb-der'>{chip}<img src='{imagen_b64('colibri_blanco.png')}' alt='SAVA'></div></div>"
+        f"<div class='sb-der'>{chip}{insignia}</div></div>"
     )
 
 

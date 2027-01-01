@@ -5,6 +5,7 @@ import streamlit as st
 
 from core import config, demo, sava, schema
 from core.timeutil import BOGOTA, now_utc
+from views import marca_cliente
 from views.contexto import Ctx, ejecutar
 from views.ui import boton_whatsapp, encabezado, imagen_b64
 
@@ -75,17 +76,19 @@ def render(ctx: Ctx) -> None:
 
     st.subheader("Acerca del programa", anchor=False)
     with st.container(border=True):
-        izq, der = st.columns([1, 2.2], vertical_alignment="center")
-        izq.html(f"<img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software' style='width:100%;max-width:220px'>")
+        cliente = marca_cliente.actual()  # en el programa de un cliente, el logo de SAVA va solo en la tarjeta del pie
+        izq, der = (None, st.container()) if cliente else st.columns([1, 2.2], vertical_alignment="center")
+        if izq:
+            izq.html(f"<img src='{imagen_b64('logo_oscuro.png')}' alt='SAVA Software' style='width:100%;max-width:220px'>")
         der.markdown(
             f"**{sava.PRODUCTO}** · plan estándar de **{sava.EMPRESA}**: las mismas funciones para todos, con el color y el "
             "logo de su negocio.  \n"
             "Incluye: venta con lector de código de barras, inventario con alertas de stock mínimo y pedido "
             "sugerido, historial y anulación de ventas, cuadre de caja, reportes con informe en PDF y un acceso "
             "con clave.  \n"
-            "¿Necesita campos a la medida, centro de inventario o resumen con IA? Eso es **SAVA Stock**. "
-            "Vea los planes en **Conozca SAVA**.  \n"
-            f"{sava.NOTA_DIAN}"
+            + ("" if cliente else "¿Necesita campos a la medida, centro de inventario o resumen con IA? Eso es **SAVA Stock**. "
+               "Vea los planes en **Conozca SAVA**.  \n")
+            + sava.NOTA_DIAN
         )
         boton_whatsapp(f"Soporte por WhatsApp · {sava.TELEFONO}",
                        sava.enlace_soporte(ctx.cfg.get("negocio.nombre", ""), "Ajustes"))
